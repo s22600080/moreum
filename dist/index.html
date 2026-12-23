@@ -73,15 +73,16 @@ details .tiles{margin:0 0 6px}
 .me .was{display:block;font-size:13px;color:var(--sub)}
 .me .use{font-size:14px;color:var(--sub);margin:14px 0 0}
 .me button.undo{display:block;border:0;background:none;box-shadow:none;color:var(--sub);font-size:13px;margin:0;padding:10px 0;min-height:44px;text-decoration:underline}
+h1 small{font:400 12px/1 system-ui,sans-serif;letter-spacing:0;border:1px solid currentColor;border-radius:99px;padding:2px 8px;margin-left:4px;vertical-align:1px}
 </style>
 </head>
 <body>
 <main>
-<h1>모름도 괜찮아</h1>
+<h1>모름도 괜찮아 <small>시험판</small></h1>
 <p id="warn" role="alert"></p>
 <div id="view"></div>
 <noscript>이 사이트는 자바스크립트가 켜져 있어야 해요.</noscript>
-<footer>기록은 이 브라우저에 저장돼요. '이어보기'를 직접 켤 때만 서버에도 저장돼요. 같이 쓰는 기기라면 다른 사람이 볼 수 있어요.<br><br><strong>지금 스스로를 해칠 것 같다면</strong> 멈추고 연락해 주세요.<br><a href="tel:109">109</a> 자살예방상담전화 · <a href="tel:15770199">1577-0199</a> 정신건강위기상담 · <a href="tel:119">119</a><br>여기서 보여주는 것은 심리검사도 진단도 아니에요.<br>질문이 맞는지는 아직 확인하지 못했어요.<span id="legal" hidden><br><br><a href="privacy.html">개인정보 처리방침</a></span></footer>
+<footer>기록은 이 브라우저에 저장돼요. '이어보기'를 직접 켤 때만 서버에도 저장돼요. 같이 쓰는 기기라면 다른 사람이 볼 수 있어요.<br><br><strong>지금 스스로를 해칠 것 같다면</strong> 멈추고 연락해 주세요.<br><a href="tel:109">109</a> 자살예방상담전화 · <a href="tel:15770199">1577-0199</a> 정신건강위기상담 · <a href="tel:119">119</a><br>여기서 보여주는 것은 심리검사도 진단도 아니에요.<br>시험판이에요. 질문이 맞는지 전문가에게 아직 확인받지 못했어요.<span id="legal" hidden><br><br><a href="privacy.html">개인정보 처리방침</a></span></footer>
 </main>
 <script>
 "use strict";
@@ -863,7 +864,7 @@ async function vault(key){
 }
 async function connectServer(){
   const r=await fetch("api/health",{cache:"no-store"});if(!r.ok||(await r.json()).service!=="moreum")return;
-  serverOn=true;document.getElementById("legal").hidden=false;const key=getKey();if(!key||!load().sync)return;
+  serverOn=true;const key=getKey();if(!key||!load().sync)return;
   const v=await vault(key),d=await v.get();
   if(!d){store({...load(),sync:false});dropKey();return}
   remote=v;store({...merge(load(),d),sync:true});
@@ -898,7 +899,10 @@ window.addEventListener("popstate",()=>{if(!atHome)home()});
 if(inClaude){
   window.claude.use("downloads").then(x=>{downloads=x});
   connectClaude().catch(()=>{});
-}else if(location.protocol.startsWith("http"))connectServer().catch(()=>{});
+}else if(location.protocol.startsWith("http")){
+  document.getElementById("legal").hidden=false;
+  connectServer().catch(()=>{});
+}
 </script>
 </body>
 </html>

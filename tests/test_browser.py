@@ -466,3 +466,33 @@ def test_privacy_link_only_with_server(device):
     assert "개인정보 처리방침" in p.inner_text("main") and p.errors == []
     p.go_back()
     assert not device(build().as_uri()).locator("#legal").is_visible()
+
+
+def test_static_hosting_without_server(device, tmp_path):
+    """Vercel처럼 서버 없이 dist만 올린 경우."""
+    import functools
+    import http.server
+    import threading
+    folder = str(build().parent)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    p = device(f"http://127.0.0.1:{s.server_port}/")
+    p.locator("text=나 알아보기").click()
+    answer(p)
+    assert "이번에 알게 된 나" in p.inner_text("#view") and "시험판" in p.inner_text("h1")
+    p.click("#legal a")
+    text = p.inner_text("main")
+    assert "브라우저 밖으로 나가지 않습니다" in text and "보관함" not in text and "해시" not in text
+    s.shutdown()
+
+
+def test_dist_is_up_to_date():
+    from pathlib import Path
+    folder = Path(__file__).parent.parent / "dist"
+    before = {f.name: f.read_text("utf-8") for f in folder.iterdir()}
+    build()
+    assert before == {f.name: f.read_text("utf-8") for f in folder.iterdir()}, "python build.py를 돌리고 dist도 올려 주세요"

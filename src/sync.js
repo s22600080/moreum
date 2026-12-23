@@ -67,7 +67,7 @@ async function vault(key){
 }
 async function connectServer(){
   const r=await fetch("api/health",{cache:"no-store"});if(!r.ok||(await r.json()).service!=="moreum")return;
-  serverOn=true;document.getElementById("legal").hidden=false;const key=getKey();if(!key||!load().sync)return;
+  serverOn=true;const key=getKey();if(!key||!load().sync)return;
   const v=await vault(key),d=await v.get();
   if(!d){store({...load(),sync:false});dropKey();return}
   remote=v;store({...merge(load(),d),sync:true});

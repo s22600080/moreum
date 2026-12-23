@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개인정보 처리방침 · 모름도 괜찮아</title>
+<style>
+/* layout: one centred column; question in a soft card, answers as large tiles, quiet actions below */
+:root{--bg:#f4f1ec;--paper:#fffdfa;--ink:#27242f;--sub:#6b6675;--line:#e4ded6;--acc:#5b4b8a;--soft:#ece7f6;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141219;--paper:#1e1b26;--ink:#ece9f2;--sub:#a49fb3;--line:#332f40;--acc:#b9a9ee;--soft:#2a2539;--on:#17131f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141219;--paper:#1e1b26;--ink:#ece9f2;--sub:#a49fb3;--line:#332f40;--acc:#b9a9ee;--soft:#2a2539;--on:#17131f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR",system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:480px;margin:0 auto;padding:28px 20px 40px}
+h2:focus{outline:none}
+h1{font:700 15px "Gowun Batang",serif;color:var(--sub);margin:0 0 32px;text-align:center;letter-spacing:.08em}
+h2{font:700 24px/1.55 "Gowun Batang",serif;margin:8px 0 24px;text-align:center;text-wrap:balance}
+#view{animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#view{animation:none}}
+.sub{color:var(--sub);font-size:14px;text-align:center}
+button,textarea{font:inherit;color:inherit}
+button{display:block;width:100%;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;cursor:pointer;box-shadow:0 2px 0 var(--line);transition:transform .1s,background .15s}
+button:hover{background:var(--soft)}
+button:active{transform:translateY(2px);box-shadow:none}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700;box-shadow:none}
+button.hero{padding:24px;font-size:18px;margin:4px 0 14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.tile{margin:0;text-align:left;padding:16px}
+.tile strong{display:block}
+.tile span{display:block;font-size:13px;color:var(--sub);line-height:1.5;margin-top:4px}
+button.text{background:none;border:0;box-shadow:none;color:var(--sub);width:auto;margin:0 auto;padding:12px 10px;font-size:14px}
+button[aria-pressed="true"]{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 2px var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:grid;gap:12px;grid-template-columns:1fr}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{margin:0;min-height:84px;font-size:17px}
+.opts.two button:last-child:nth-child(odd){grid-column:1/-1}
+#view>p{text-align:center}
+.opts.small button{min-height:68px;font-size:15px;padding:10px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:0 40px 20px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+textarea{width:100%;min-height:120px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.row button{margin:0}
+article{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+article p{margin:0 0 8px}
+article button{display:inline-block;width:auto;padding:6px 12px;margin:6px 6px 0 0;font-size:14px}
+footer{margin-top:56px;font-size:13px;color:var(--sub);text-align:center;line-height:1.8}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
+.pics button.pic{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;margin:0;width:100%}
+.pics button.pic svg{width:100%;height:auto;border-radius:12px;display:block}
+.pics button.pic span{font-size:.85rem}
+.pics button.pic:disabled{opacity:1;color:inherit;cursor:default}
+summary{cursor:pointer;padding:14px 4px;text-align:center;text-decoration:underline}
+a{color:var(--acc)}
+a.call{display:block;padding:12px;margin-top:8px;border:1px solid var(--acc);border-radius:14px;text-decoration:none;font-weight:700}
+footer a{color:inherit}
+details{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-top:12px;padding:0 14px}
+details[open]{padding-bottom:14px}
+details article{background:var(--bg)}
+input[type=file]{width:100%;margin-top:12px;font:inherit;color:inherit}
+/* 첫 화면의 큰 버튼과 나 설명서 */
+button.big,button.hero{padding:20px}
+.big strong,.hero strong{display:block;font-size:18px}
+.big span,.hero span{display:block;font-size:14px;font-weight:400;margin-top:2px}
+.big span{color:var(--sub)}
+details .tiles{margin:0 0 6px}
+.me h3{font:700 17px/1.5 "Gowun Batang",serif;margin:0 0 10px;color:var(--acc)}
+.me p{margin:0 0 10px;font-size:17px}
+.me .was{display:block;font-size:13px;color:var(--sub)}
+.me .use{font-size:14px;color:var(--sub);margin:14px 0 0}
+.me button.undo{display:block;border:0;background:none;box-shadow:none;color:var(--sub);font-size:13px;margin:0;padding:10px 0;min-height:44px;text-decoration:underline}
+h1 small{font:400 12px/1 system-ui,sans-serif;letter-spacing:0;border:1px solid currentColor;border-radius:99px;padding:2px 8px;margin-left:4px;vertical-align:1px}
+</style>
+</head>
+<body>
+<main>
+<h1>모름도 괜찮아</h1>
+<h2>개인정보 처리방침</h2>
+<article><p><strong>기본은 내 기기에만</strong></p><p>누른 답과 적은 글은 이 브라우저에 저장됩니다. 이름, 전화번호, 이메일을 묻지 않고 가입도 없습니다. 광고와 방문 분석 도구도 없습니다.</p></article>
+<article><p><strong>서버로 보내지 않아요</strong></p><p>이 주소에서는 '이어보기'가 꺼져 있습니다. 누른 답과 적은 글은 이 브라우저 밖으로 나가지 않습니다. 사이트를 놓은 회사(Vercel)가 운영을 위해 접속 기록을 가질 수 있습니다.</p></article>
+<article><p><strong>글꼴</strong></p><p>글자 모양을 Google Fonts에서 받아 옵니다. 이때 Google이 인터넷 주소와 브라우저 종류를 알 수 있습니다. 누른 답이나 적은 글은 보내지 않습니다.</p></article>
+<article><p><strong>지우기</strong></p><p>'지난 기록'의 '내 기록 모두 지우기'를 누르면 이 기기의 기록을 지웁니다. 브라우저의 사이트 자료를 지워도 됩니다.</p></article>
+<article><p><strong>문의</strong></p><p><!--CONTACT--></p></article>
+<p class="sub"><a href="./">돌아가기</a></p>
+</main>
+</body>
+</html>

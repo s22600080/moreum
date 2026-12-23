@@ -58,6 +58,8 @@ pytest
 - 서버를 프록시(Fly, Render, Cloudflare 등) 뒤에 두면 `TRUST_PROXY=1`을 넣습니다. 안 넣으면 보관함 만들기 제한이 모두에게 한꺼번에 걸립니다. 프록시 없이 바로 열 때는 넣지 않습니다.
 - `CONTACT_EMAIL`에 문의 이메일을 넣습니다. 개인정보 처리방침에 표시됩니다. 방침은 코드 동작에 맞춰 쓴 것이고 법률 검토는 받지 않았습니다.
 - 백업은 `python -m server.backup`으로 합니다. 하루에 한 번 돌리고, 다른 곳에도 복사해 둡니다.
+- **Vercel에 올릴 때:** 저장소를 그대로 가져오면 `vercel.json`대로 `dist/`만 올라갑니다. 기록은 각자의 브라우저에 남고 이어보기는 꺼집니다. `src/`를 고치면 `python build.py`를 돌린 뒤 `dist/`도 함께 올립니다.
+- 이어보기까지 쓰려면 아래처럼 서버를 띄웁니다.
 - Fly.io에 올릴 때: `fly launch --no-deploy --copy-config` → `fly volumes create moreum_data --size 1 --region nrt` → `fly secrets set CONTACT_EMAIL=내이메일` → `fly deploy` → `fly scale count 1`. 실제로 올려 보지는 못했습니다.
 - 글꼴을 Google Fonts에서 불러옵니다. 원하지 않으면 `src/index.html`의 글꼴 줄을 지워도 됩니다.
 - 위험한 문장 감지(`src/risk.js`)는 정해 둔 표현을 찾는 것이라 놓칠 수 있습니다. 전문가의 확인이 필요합니다.

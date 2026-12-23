@@ -1,4 +1,4 @@
-"""src/를 파일 하나(dist/index.html)로 합친다. Claude에 올리거나 서버 없이 열 때 쓴다."""
+"""src/를 파일 하나(dist/index.html)로 합친다. Vercel에 올리거나, Claude에 올리거나, 서버 없이 열 때 쓴다."""
 import re
 from pathlib import Path
 
@@ -6,13 +6,22 @@ ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 
 
+STYLE = '<link rel="stylesheet" href="style.css">'
+
+
 def build() -> Path:
+    css = "<style>\n" + (SRC / "style.css").read_text("utf-8") + "</style>"
     html = (SRC / "index.html").read_text("utf-8")
-    html = html.replace('<link rel="stylesheet" href="style.css">', "<style>\n" + (SRC / "style.css").read_text("utf-8") + "</style>")
+    html = html.replace(STYLE, css)
     html = re.sub(r'<script src="([\w.]+)"></script>', lambda m: "<script>\n" + (SRC / m[1]).read_text("utf-8") + "</script>", html)
     out = ROOT / "dist" / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, "utf-8")
+    # 서버가 없는 곳에서는 이어보기가 꺼지므로 서버로 보내는 것이 없다
+    privacy = (SRC / "privacy.html").read_text("utf-8").replace(STYLE, css)
+    privacy = re.sub(r"<!--SERVER-->.*?<!--/SERVER-->", "<article><p><strong>서버로 보내지 않아요</strong></p><p>이 주소에서는 '이어보기'가 꺼져 있습니다. 누른 답과 적은 글은 이 브라우저 밖으로 나가지 않습니다. 사이트를 놓은 회사(Vercel)가 운영을 위해 접속 기록을 가질 수 있습니다.</p></article>", privacy, flags=re.S)
+    privacy = privacy.replace("이 기기와 서버의 기록을 지웁니다. 서버의 백업에는 백업을 지울 때까지 잠긴 채로 남을 수 있습니다. 열쇠를 잃어버리면 누구의 기록인지 알 수 없어 대신 지워 드리지 못합니다.", "이 기기의 기록을 지웁니다. 브라우저의 사이트 자료를 지워도 됩니다.")
+    (out.parent / "privacy.html").write_text(privacy, "utf-8")
     return out
 
 
