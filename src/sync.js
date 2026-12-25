@@ -20,6 +20,13 @@ async function saveFile(name,text){
   if(phone){const b=new TextEncoder().encode(text);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));phone.saveFile(name,name.endsWith("json")?"application/json":"text/plain",btoa(s));return true}
   const a=el("a");a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith("json")?"application/json":"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
 }
+async function saveImage(name,url){
+  const b64=url.split(",")[1];
+  if(phone){phone.saveFile(name,"image/png",b64);return true}
+  const blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:"image/png"});
+  if(inClaude){if(!downloads)return false;try{await downloads.save({filename:name,data:blob});return true}catch(e){return false}}
+  const a=el("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
+}
 
 // --- Claude 계정 칸 ---
 async function connectClaude(){

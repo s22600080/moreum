@@ -439,6 +439,33 @@ def test_first_visit_gives_sentences_about_me(device):
     assert p.evaluate("document.documentElement.scrollWidth") == 375
 
 
+def test_card(device, tmp_path):
+    """나 설명서를 그림으로 저장한다. 힘들 때 칸은 직접 켜야 들어간다."""
+    p = device()
+    p.locator("text=나 알아보기").click()
+    answer(p)
+    tap(p, "나 설명서 보기")
+    sad = p.locator(".me", has_text="속상하거나 힘들 때").locator("p").first.inner_text().split("\n")[0].replace("지금은 아니에요", "").strip()
+    tap(p, "그림 카드로 만들기")
+    ready = "document.querySelector('img.card').naturalWidth===1080"
+    p.wait_for_function(ready)
+    alt = "document.querySelector('img.card').alt"
+    assert sad and sad not in p.evaluate(alt)
+    tall = p.evaluate("document.querySelector('img.card').naturalHeight")
+    tap(p, "속상하거나 힘들 때")
+    p.wait_for_function(f"{alt}.includes({json.dumps(sad)}) && document.querySelector('img.card').naturalHeight>{tall}")
+    tap(p, "밤")
+    p.wait_for_timeout(300)
+    with p.expect_download() as d:
+        tap(p, "그림으로 저장하기")
+    assert d.value.suggested_filename.endswith(".png")
+    d.value.save_as(tmp_path / "c.png")
+    assert (tmp_path / "c.png").read_bytes()[:4] == b"\x89PNG"
+    assert p.evaluate("document.documentElement.scrollWidth") == 375
+    long = p.evaluate("(()=>{const x=document.createElement('canvas').getContext('2d');x.font='40px sans-serif';return wrapText(x,'가'.repeat(200)+' 끝',500).every(t=>x.measureText(t).width<=500)})()")
+    assert long
+
+
 def test_all_unknown_is_fine(device):
     p = device()
     p.locator("text=나 알아보기").click()

@@ -81,5 +81,5 @@ function aboutScreen(gone){
   if(!k)return show(el("h2","아직 비어 있어요."),...back,el("p","질문 8개에 답하면 여기에 문장이 생겨요. 모르겠으면 넘겨도 돼요."),btn("시작하기",startAbout,"main"),btn("처음으로",home));
   show(el("h2","나 설명서"),el("p","내가 고른 답을 문장으로 옮긴 거예요. 성격 검사가 아니고, 언제든 바뀔 수 있어요.","sub"),...back,...aboutParts(d,true),
     ...(blank.length?[el("p","아직 빈칸: "+blank.join(", "),"sub")]:[]),
-    btn("질문 "+ABOUT_N+"개 더 하기",startAbout,"main"),btn("글로 복사하기",copy),msg,btn("처음으로",home));
+    btn("질문 "+ABOUT_N+"개 더 하기",startAbout,"main"),btn("그림 카드로 만들기",cardScreen),btn("글로 복사하기",copy),msg,btn("처음으로",home));
 }

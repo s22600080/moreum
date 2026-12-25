@@ -1,6 +1,6 @@
 # 구글 플레이에 올리기
 
-앱은 `app.moreum.note`, 1.0(버전 코드 1). 그림은 `docs/store/`에 있다.
+앱은 `app.moreum.note`, 1.1(버전 코드 2). 그림은 `docs/store/`에 있다.
 
 ## 올리기 전에 생각할 것
 
