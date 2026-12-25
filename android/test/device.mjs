@@ -19,9 +19,19 @@ const until = async (what, fn, ms = 15000) => {
     await wait(300);
   }
 };
+const tapText = (re) => {
+  let m = null; // 가상 기기가 느리면 화면이 늦게 뜬다
+  for (let k = 0; k < 6 && !m; k += 1) {
+    if (k) sh('sleep 1.5');
+    m = sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml 2>/dev/null; true').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  }
+  if (!m) throw new Error(`화면에 없음: ${re}`);
+  sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
+};
 const report = [];
 let bad = 0;
 const check = async (name, fn) => {
+  if (/Application Not Responding: (?!app\.moreum\.note)/.test(focus())) try { tapText('text="Wait"'); await wait(1500); } catch { /* 가상 기기의 다른 앱이 멈춘 창만 치운다 */ }
   try {
     const v = await fn();
     report.push(`통과  ${name}${v ? ` (${v})` : ''}`);
@@ -64,12 +74,6 @@ await check('비행기 모드에서 첫 화면', async () => {
   shot('01-home');
   return `WebView ${(await page.evaluate(() => navigator.userAgent)).match(/Chrome\/(\d+)/)[1]}`;
 });
-const tapText = (re) => {
-  sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml');
-  const m = sh('cat /sdcard/u.xml').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
-  if (!m) throw new Error(`화면에 없음: ${re}`);
-  sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
-};
 const click = (t) => page.locator(`button:has-text("${t}")`).first().click();
 const mine = () => /mCurrentFocus.*app\.moreum\.note/.test(focus());
 
@@ -96,6 +100,14 @@ await check('질문에 답하면 문장이 생기고 껐다 켜도 남는다', a
   await reopen();
   await until('기록', async () => (await text()).includes('나 설명서 보기'));
   if (!n) throw new Error('기록이 없다');
+});
+await check('갑자기 꺼져도 방금 남긴 것이 그대로다', async () => {
+  for (const [act, want] of [["localStorage.setItem('kill', '1')", '1'], ["localStorage.removeItem('kill')", null]]) {
+    await page.evaluate(act);
+    await reopen(); // 기다리지 않고 바로 강제로 끈다
+    const got = await page.evaluate(() => localStorage.getItem('kill'));
+    if (got !== want) throw new Error(`${act} → ${got}`);
+  }
 });
 await check('알림을 켜면 권한을 묻고 예약된다', async () => {
   await click('앱 설정');
@@ -193,10 +205,14 @@ await check('잠그면 휴대폰 비밀번호를 물어본다', async () => {
   sh(`am force-stop ${PKG}; am start -n ${PKG}/.MainActivity`);
   await wait(5000);
   if (mine()) throw new Error('묻지 않았다');
-  sh('input text 1234');
-  await wait(500);
-  sh('input keyevent ENTER');
-  await until('열림', mine);
+  // 비밀번호 화면이 글자를 받을 준비가 늦으면 다시 넣는다
+  for (let k = 0; k < 4 && !mine(); k += 1) {
+    sh('input text 1234');
+    await wait(700);
+    sh('input keyevent ENTER');
+    await until('열림', mine, 5000).catch(() => {});
+  }
+  if (!mine()) throw new Error('안 열렸다');
   sh('locksettings clear --old 1234');
   page = await attach();
   listen();
