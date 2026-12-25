@@ -933,6 +933,7 @@ function phoneScreen(){
 }
 let onPhoneScreen=false;
 if(phone){
+  document.documentElement.dataset.theme=phone.dark()?"dark":"light";
   const show0=show,home0=home,store0=store;
   show=(...a)=>{onPhoneScreen=false;show0(...a);phone.canBack(true)};
   home=()=>{home0();view.querySelector("details").after(btn("앱 설정",phoneScreen,"text"));phone.canBack(false)};

@@ -48,7 +48,16 @@ const listen = () => page.on('pageerror', (e) => errors.push(`${page.url()}: ${e
 listen();
 const text = () => page.evaluate(() => document.body.innerText).catch(() => ''); // 화면이 넘어가는 중이면 빈 글자
 const reopen = async () => {
-  sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
+  sh(`am force-stop ${PKG}`);
+  await wait(2500); // 시험 도구가 꺼진 화면을 놓을 시간을 준다. 안 그러면 옛 화면에 붙는다
+  sh(`am start -W -n ${PKG}/.MainActivity`);
+  await wait(2000);
+  for (let k = 0; ; k += 1) {
+    try { page = await attach(); await page.evaluate(() => typeof load()); break; } catch (e) { if (k > 5) throw e; await wait(1500); }
+  }
+  listen();
+};
+am start -W -n ${PKG}/.MainActivity`);
   await wait(1500);
   page = await attach();
   listen();
@@ -122,8 +131,8 @@ await check('위젯에서 바로 답하고, 고른 답은 홈 화면에 보이�
   await wait(2500);
   sh('input keyevent HOME');
   await wait(2500);
-  sh('uiautomator dump /sdcard/u.xml');
-  if (!sh('cat /sdcard/u.xml').includes('모르겠어요')) { sh('input swipe 900 900 150 900 200'); await wait(1500); }
+  const seen = () => { sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); return sh('cat /sdcard/u.xml').includes('모르겠어요'); };
+  for (let k = 0; k < 4 && !seen(); k += 1) { sh(k % 2 ? 'input swipe 900 1200 150 1200 200' : 'input keyevent HOME'); await wait(2000); }
   shot('07-widget');
   tapText('text="모르겠어요"');
   await until('앱', mine);
@@ -140,12 +149,11 @@ await check('위젯에서 바로 답하고, 고른 답은 홈 화면에 보이�
   await wait(1000);
 });
 await check('상담 전화를 누르면 번호가 들어간 전화 화면이 열린다', async () => {
-  await page.evaluate(() => { document.querySelector('footer a[href="tel:109"]').click(); });
+  await page.evaluate(() => { setTimeout(() => document.querySelector('footer a[href="tel:109"]').click(), 200); });
   await until('전화', () => /dialer/i.test(focus()));
   await wait(1500);
   shot('10-dial');
-  sh(`am start -n ${PKG}/.MainActivity`);
-  await wait(1000);
+  await reopen(); // 시험 도구는 전화 주소로 넘어가는 줄 알고 계속 기다린다
 });
 await check('백업 파일을 저장한다', async () => {
   await page.evaluate(() => { home(); });

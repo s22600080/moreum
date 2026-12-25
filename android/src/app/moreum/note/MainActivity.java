@@ -384,6 +384,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** 휴대폰이 어두운 화면인가. WebView가 스스로 알아채지 못하는 기기가 있다. */
+        @JavascriptInterface
+        public boolean dark() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
         @JavascriptInterface
         public boolean locked() {
             return lockOn();
