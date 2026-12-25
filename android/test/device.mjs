@@ -177,6 +177,19 @@ await check('백업 파일을 저장한다', async () => {
   await until('내용', () => { try { return JSON.parse(sh('cat /sdcard/Download/*.json /sdcard/Documents/*.json 2>/dev/null; true')).app === 'moreum'; } catch { return false; } });
   await until('앱', mine);
 });
+await check('나 설명서를 그림 카드로 저장한다', async () => {
+  await page.evaluate(() => { const d = load(); d.log = [{ ...stamp(), d: '오늘', ans: [{ q: '연락할 때 더 편한 건?', a: '문자' }, { q: '집중이 잘 되는 곳은?', a: '조용한 곳' }, { q: '속상할 때 더 가까운 쪽은?', a: '혼자 있고 싶어요' }], obs: [] }]; store(d); aboutScreen(); });
+  await click('그림 카드로 만들기');
+  await until('그림', () => page.evaluate(() => document.querySelector('img.card').naturalWidth === 1080));
+  await wait(800);
+  shot('11b-card');
+  await click('그림으로 저장하기');
+  await until('저장 화면', () => /documentsui/i.test(focus()));
+  await wait(1500);
+  tapText('text="SAVE"');
+  await until('파일', () => /PNG/.test(sh('for f in /sdcard/Download/*.png /sdcard/Documents/*.png; do head -c 4 "$f" 2>/dev/null; done; true')));
+  await until('앱', mine);
+});
 await check('글꼴이 앱 안에서 나온다', async () => {
   await page.evaluate(() => document.fonts.load('16px "Gowun Batang"', '몰라도').then((l) => { if (!l.length) throw new Error('없음'); }));
   await page.evaluate(() => { home(); });

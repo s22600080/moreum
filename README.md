@@ -21,6 +21,7 @@ uvicorn server.main:app --no-access-log
 | `src/store.js` | 기록의 모양 맞추기, 브라우저 저장, 합치기, 지우기와 되돌리기, 백업 |
 | `src/draft.js` | 하다 만 것 임시 저장과 이어 하기 |
 | `src/about.js` | 나 설명서. 고른 답을 문장으로 옮기는 표와 화면 |
+| `src/card.js` | 나 설명서를 그림 한 장으로. 기기 안에서만 그린다 |
 | `src/privacy.html` | 개인정보 처리방침 |
 | `src/risk.js` | 적은 글에서 도움이 급할 수 있는 말 찾기 |
 | `src/review.js` | 모아 보기, 눈에 띄는 점, 꺼내기 |
