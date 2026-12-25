@@ -51,11 +51,11 @@ function countLine(d){
 function pastScreen(){
   load_=load();const d=load_,any=has(d),obs=d.log.flatMap(s=>s.obs);
   show(el("h2","지금까지 남긴 것"),el("p",any?countLine(d):"아직 없어요. 한 번 눌러보면 여기에 쌓여요."),...(aboutCount(d)?[btn("나 설명서 보기",()=>aboutScreen())]:[]),
-    ...noticeParts(6),...tallyParts(),...fold("예전에 AI가 말한 것",obs.map(card)),...(any?fold("나를 어떻게 느끼나요?",knowParts()):[]),
+    ...noticeParts(6),...tallyParts(),...fold("예전에 들은 말",obs.map(card)),...(any?fold("나를 어떻게 느끼나요?",knowParts()):[]),
     btn("처음으로",home,"main"),
     ...(d.log.some(s=>s.story)?[btn("몇 줄 적은 것 날짜로 보기",timeline)]:[]),
     ...(any?[btn("하나씩 보고 지우기",()=>browse())]:[]),
-    btn("꺼내기와 백업",exportScreen),btn(d.sync?"이어보기: 켜짐":"다른 기기에서도 이어보기",syncScreen),
+    btn("꺼내기와 백업",exportScreen),btn(d.sync?"앱과 웹 잇기: 켜짐":"앱과 웹 잇기",syncScreen),
     ...(any||d.sync?[btn("내 기록 모두 지우기",wipeScreen,"text")]:[]));
 }
 function browse(undo,count=20){

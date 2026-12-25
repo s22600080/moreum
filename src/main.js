@@ -1,10 +1,8 @@
 "use strict";
 home();tellPhone();fromWidget();
 window.addEventListener("popstate",()=>{if(!atHome)home()});
-if(inClaude){
-  window.claude.use("downloads").then(x=>{downloads=x});
-  connectClaude().catch(()=>{});
-}else if(location.protocol.startsWith("http")){
+if(serverOn){
   document.getElementById("legal").hidden=false;
-  if(!phone)connectServer().catch(()=>{});
+  const again=()=>{if(!document.hidden)connectServer().catch(()=>{})};
+  again();setInterval(again,60000);addEventListener("online",again);document.addEventListener("visibilitychange",again);
 }

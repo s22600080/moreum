@@ -25,7 +25,7 @@ uvicorn server.main:app --no-access-log
 | `src/privacy.html` | 개인정보 처리방침 |
 | `src/risk.js` | 적은 글에서 도움이 급할 수 있는 말 찾기 |
 | `src/review.js` | 모아 보기, 눈에 띄는 점, 꺼내기 |
-| `src/sync.js` | 이어보기 (Claude 계정 칸 또는 이 서버), 기록 잠그기 |
+| `src/sync.js` | 앱과 웹 잇기, 기록 잠그기. 보관함은 curriculum-routine-v3의 `backend/vault.py` |
 | `src/app.js` | 화면 흐름 |
 | `server/main.py`, `server/db.py` | FastAPI와 SQLite. 잠긴 기록 보관 |
 | `server/backup.py` | 켜 둔 채로 DB 백업 |
@@ -33,7 +33,7 @@ uvicorn server.main:app --no-access-log
 
 ## 안드로이드 앱
 
-`android/`는 `python build.py app`으로 만든 화면과 글꼴을 통째로 담은 앱입니다. 인터넷 권한이 없습니다. 오늘의 질문 위젯, 앱 잠그기, 하루 한 번 알림은 `src/phone.js`에 있습니다. 올리는 방법은 [docs/STORE.md](docs/STORE.md)를 봅니다.
+`android/`는 `python build.py app`으로 만든 화면과 글꼴을 통째로 담은 앱입니다. 인터넷은 "앱과 웹 잇기"를 켰을 때만 쓰고, `Site.java`가 보관함 말고는 막습니다. 오늘의 질문 위젯, 앱 잠그기, 하루 한 번 알림은 `src/phone.js`에 있습니다. 올리는 방법은 [docs/STORE.md](docs/STORE.md)를 봅니다.
 
 ## 기록은 어떻게 지키나
 
