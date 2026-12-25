@@ -57,11 +57,6 @@ const reopen = async () => {
   }
   listen();
 };
-am start -W -n ${PKG}/.MainActivity`);
-  await wait(1500);
-  page = await attach();
-  listen();
-};
 
 await check('비행기 모드에서 첫 화면', async () => {
   await until('첫 화면', async () => (await text()).includes('몰라도 괜찮아요'));
