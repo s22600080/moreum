@@ -408,6 +408,17 @@ public class MainActivity extends Activity {
             return on && can;
         }
 
+        /** 웹 저장소를 통째로 베껴 둔다. 갑자기 꺼져도 마지막 기록이 남는다. */
+        @JavascriptInterface
+        public void keep(String json) {
+            Question.prefs(MainActivity.this).edit().putString("web", json).apply();
+        }
+
+        @JavascriptInterface
+        public String kept() {
+            return Question.prefs(MainActivity.this).getString("web", "");
+        }
+
         @JavascriptInterface
         public String version() {
             return BuildConfig.VERSION_NAME;
