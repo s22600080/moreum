@@ -194,7 +194,7 @@ await check('앱과 웹을 열쇠로 잇는다', async () => {
   // 진짜 서버 대신 같은 규칙으로 답하는 것을 둔다
   let kept = null; const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
   const say = (r, status, body) => r.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
-  await page.route('**/api/v1/vault', (r) => { const m = r.request().method(), b = r.request().postDataJSON?.() ?? null;
+  await page.route('**/api/v1/vault', (r) => { const m = r.request().method(), b = r.request().postData() ? JSON.parse(r.request().postData()) : null;
     if (m === 'OPTIONS') return say(r, 204, {});
     if (m === 'POST') { kept = { blob: b.blob, rev: 1 }; return say(r, 201, { rev: 1 }); }
     if (!kept) return say(r, 404, {});
