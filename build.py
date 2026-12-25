@@ -1,5 +1,7 @@
 """src/를 파일 하나(dist/index.html)로 합친다. Vercel에 올리거나, Claude에 올리거나, 서버 없이 열 때 쓴다."""
 import re
+import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -27,5 +29,31 @@ def build() -> Path:
     return out
 
 
+FONTS = {"gowun-batang": ["700"], "ibm-plex-sans-kr": ["400", "500", "700"]}
+
+
+def build_app() -> Path:
+    """안드로이드 앱에 넣을 것(android/site). 글꼴까지 안에 담아 인터넷 없이 열린다. 먼저 npm i --prefix android/fonts"""
+    build()
+    site = ROOT / "android" / "site"
+    shutil.rmtree(site, ignore_errors=True)
+    shutil.copytree(ROOT / "dist", site)
+    css = ""
+    for name, weights in FONTS.items():
+        src = ROOT / "android/fonts/node_modules/@fontsource" / name
+        for w in weights:
+            rules = re.sub(r",\s*url\([^)]*\.woff\) format\('woff'\)", "", (src / f"{w}.css").read_text("utf-8"))
+            for f in re.findall(r"url\(\./files/([^)]+)\)", rules):
+                (site / "fonts").mkdir(exist_ok=True)
+                shutil.copy(src / "files" / f, site / "fonts" / f)
+            css += rules.replace("./files/", "/fonts/")
+    page = (site / "index.html").read_text("utf-8")
+    page, n = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="/fonts/fonts.css">', page)
+    assert n == 1
+    (site / "index.html").write_text(page, "utf-8")
+    (site / "fonts" / "fonts.css").write_text(css, "utf-8")
+    return site
+
+
 if __name__ == "__main__":
-    print(build())
+    print(build_app() if sys.argv[1:] == ["app"] else build())

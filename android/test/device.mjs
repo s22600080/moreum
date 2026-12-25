@@ -1,0 +1,208 @@
+// 에뮬레이터에서 앱을 실제로 써 본다. CI(.github/workflows/android.yml)가 부른다.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { _android } from 'playwright-core';
+
+const PKG = 'app.moreum.note';
+const out = process.argv[2];
+mkdirSync(out, { recursive: true });
+const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8', maxBuffer: 1 << 27 });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const shot = (n) => writeFileSync(`${out}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
+const focus = () => sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"');
+const until = async (what, fn, ms = 15000) => {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`기다려도 안 됨: ${what}`);
+    await wait(300);
+  }
+};
+const report = [];
+let bad = 0;
+const check = async (name, fn) => {
+  try {
+    const v = await fn();
+    report.push(`통과  ${name}${v ? ` (${v})` : ''}`);
+  } catch (e) {
+    bad += 1;
+    report.push(`실패  ${name}: ${String(e.message).split('\n').slice(0, 4).join(' / ')}`);
+    try { shot(`fail-${bad}`); } catch { /* 화면을 못 찍어도 계속 */ }
+  }
+  console.log(report.at(-1));
+  writeFileSync(`${out}/report.txt`, report.join('\n') + '\n');
+};
+
+process.on('uncaughtException', (e) => { console.log(e); writeFileSync(`${out}/report.txt`, `${report.join('\n')}\n중단: ${e.stack}\n`); process.exit(1); });
+process.on('unhandledRejection', (e) => { throw e; });
+const [device] = await _android.devices();
+sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
+sh('settings put secure anr_show_background 0; settings put global hide_error_dialogs 1; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null');
+sh('cmd connectivity airplane-mode enable');
+sh(`logcat -c; am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
+const attach = async () => (await device.webView({ pkg: PKG }, { timeout: 60000 })).page();
+let page = await attach();
+const errors = [];
+const listen = () => page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+listen();
+const text = () => page.evaluate(() => document.body.innerText).catch(() => ''); // 화면이 넘어가는 중이면 빈 글자
+const reopen = async () => {
+  sh(`am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
+  await wait(1500);
+  page = await attach();
+  listen();
+};
+
+await check('비행기 모드에서 첫 화면', async () => {
+  await until('첫 화면', async () => (await text()).includes('몰라도 괜찮아요'));
+  await wait(1500);
+  shot('01-home');
+  return `WebView ${(await page.evaluate(() => navigator.userAgent)).match(/Chrome\/(\d+)/)[1]}`;
+});
+const tapText = (re) => {
+  sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml');
+  const m = sh('cat /sdcard/u.xml').match(new RegExp(`${re}[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'));
+  if (!m) throw new Error(`화면에 없음: ${re}`);
+  sh(`input tap ${(+m[1] + +m[3]) / 2} ${(+m[2] + +m[4]) / 2}`);
+};
+const click = (t) => page.locator(`button:has-text("${t}")`).first().click();
+const mine = () => /mCurrentFocus.*app\.moreum\.note/.test(focus());
+
+await check('뒤로 가기: 처음 화면으로 온 다음 앱을 나간다', async () => {
+  await click('지난 기록');
+  await until('기록 화면', async () => !(await text()).includes('나 알아보기'));
+  sh('input keyevent BACK');
+  await until('처음 화면', async () => (await text()).includes('나 알아보기'));
+  if (!mine()) throw new Error('너무 일찍 나갔다');
+  sh('input keyevent BACK');
+  await until('나감', () => !mine());
+  await reopen();
+});
+await check('질문에 답하면 문장이 생기고 껐다 켜도 남는다', async () => {
+  await click('나 알아보기');
+  await wait(600);
+  shot('02-question');
+  for (let k = 0; k < 8; k += 1) { await page.locator('#view .opts button').first().click(); await wait(150); }
+  await wait(500);
+  shot('03-about');
+  const n = await page.evaluate(() => load().log.length);
+  await reopen();
+  await until('기록', async () => (await text()).includes('나 설명서 보기'));
+  if (!n) throw new Error('기록이 없다');
+});
+await check('알림을 켜면 권한을 묻고 예약된다', async () => {
+  await click('앱 설정');
+  await click('하루 한 번 질문 알림');
+  await until('권한 창', () => focus().includes('permissioncontroller'));
+  tapText('permission_allow_button"');
+  await until('켜짐', async () => (await text()).includes('오지 않아요 · 켜짐'));
+  await until('예약', () => sh('dumpsys alarm').includes(`${PKG}.RING`));
+  shot('04-settings');
+});
+await check('이미 답한 날에는 알림이 오지 않고, 지우면 온다', async () => {
+  const ring = async () => { sh(`am broadcast -a ${PKG}.RING -n ${PKG}/.Reminder`); await wait(2000); return sh('dumpsys notification --noredact').split('Archive')[0].includes('오늘의 질문 하나가 있어요'); };
+  if (await ring()) throw new Error('답했는데 울렸다');
+  await page.evaluate(() => { const d = load(); d.log = []; store(d); });
+  await wait(500);
+  if (!(await ring())) throw new Error('안 울렸다');
+  sh('cmd statusbar expand-notifications');
+  await wait(1500);
+  shot('05-notification');
+  sh('cmd statusbar collapse');
+});
+await check('위젯에서 바로 답하고, 고른 답은 홈 화면에 보이지 않는다', async () => {
+  await click('홈 화면에 오늘의 질문 놓기');
+  await wait(2500);
+  shot('06-widget-ask');
+  tapText('text="Add(?: automatically| to home screen)?"');
+  await wait(2500);
+  sh('input keyevent HOME');
+  await wait(2500);
+  sh('uiautomator dump /sdcard/u.xml');
+  if (!sh('cat /sdcard/u.xml').includes('모르겠어요')) { sh('input swipe 900 900 150 900 200'); await wait(1500); }
+  shot('07-widget');
+  tapText('text="모르겠어요"');
+  await until('앱', mine);
+  await until('결과', async () => (await text()).includes('오늘의 결과'));
+  shot('08-answered');
+  const a = await page.evaluate(() => load().log[0].ans);
+  if (a.length !== 1 || a[0].a !== '모름') throw new Error(JSON.stringify(a));
+  sh('input keyevent HOME');
+  await wait(1500);
+  shot('09-widget-done');
+  sh('uiautomator dump /sdcard/u.xml');
+  if (!sh('cat /sdcard/u.xml').includes('오늘은 남겼어요')) throw new Error('위젯이 안 바뀌었다');
+  sh(`am start -n ${PKG}/.MainActivity`);
+  await wait(1000);
+});
+await check('상담 전화를 누르면 번호가 들어간 전화 화면이 열린다', async () => {
+  await page.locator('footer a[href="tel:109"]').click();
+  await until('전화', () => /dialer/i.test(focus()));
+  await wait(1500);
+  shot('10-dial');
+  sh(`am start -n ${PKG}/.MainActivity`);
+  await wait(1000);
+});
+await check('백업 파일을 저장한다', async () => {
+  await page.evaluate(() => { home(); });
+  await click('지난 기록');
+  await wait(400);
+  await page.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
+  await page.locator('button', { hasText: /꺼내기|백업/ }).first().click();
+  await wait(600);
+  shot('11-backup');
+  await page.locator('button', { hasText: /파일/ }).first().click();
+  await until('저장 화면', () => /documentsui/i.test(focus()));
+  await wait(1500);
+  tapText('text="SAVE"');
+  await until('내용', () => { try { return JSON.parse(sh('cat /sdcard/Download/*.json /sdcard/Documents/*.json 2>/dev/null; true')).app === 'moreum'; } catch { return false; } });
+  await until('앱', mine);
+});
+await check('글꼴이 앱 안에서 나온다', async () => {
+  await page.evaluate(() => document.fonts.load('16px "Gowun Batang"', '몰라도').then((l) => { if (!l.length) throw new Error('없음'); }));
+  await page.evaluate(() => { home(); });
+  await wait(500);
+  shot('12-home');
+});
+await check('어두운 화면과 큰 글자', async () => {
+  sh('cmd uimode night yes; settings put system font_scale 1.5');
+  await wait(1000);
+  await reopen();
+  await until('처음', async () => (await text()).includes('몰라도 괜찮아요'));
+  await wait(800);
+  shot('13-dark-big');
+  const [over, bg] = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, getComputedStyle(document.body).backgroundColor]);
+  sh('cmd uimode night no; settings put system font_scale 1.0');
+  await wait(1000);
+  await reopen();
+  if (over > 1) throw new Error(`${over}px 넘침`);
+  if (bg !== 'rgb(20, 18, 25)') throw new Error(bg);
+});
+await check('잠그면 휴대폰 비밀번호를 물어본다', async () => {
+  sh('locksettings set-pin 1234');
+  await click('앱 설정');
+  await click('앱 잠그기');
+  await until('켜짐', async () => (await text()).includes('열어요 · 켜짐'));
+  sh(`am force-stop ${PKG}; am start -n ${PKG}/.MainActivity`);
+  await wait(3000);
+  if (mine()) throw new Error('묻지 않았다');
+  sh('input text 1234; input keyevent ENTER');
+  await until('열림', mine);
+  sh('locksettings clear --old 1234');
+  page = await attach();
+  listen();
+});
+await check('자바스크립트 오류가 없다', () => {
+  if (errors.length) throw new Error(errors.slice(0, 5).join(' | '));
+});
+await check('앱이 멈추거나 꺼지지 않았다', () => {
+  const log = sh('logcat -d -b crash,main,system');
+  const m = log.match(/(FATAL EXCEPTION[^\n]*\n[^\n]*app\.moreum\.note[^\n]*\n[^\n]*|ANR in app\.moreum\.note[^\n]*)/);
+  if (m) throw new Error(m[0]);
+});
+
+sh('cmd connectivity airplane-mode disable');
+writeFileSync(`${out}/report.txt`, report.join('\n') + '\n');
+await device.close();
+process.exit(bad ? 1 : 0);

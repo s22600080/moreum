@@ -3,3 +3,10 @@ __pycache__/
 .pytest_cache/
 *.db*
 .venv/
+
+android/build/
+android/.gradle/
+android/site/
+android/fonts/node_modules/
+*.jks
+*.keystore

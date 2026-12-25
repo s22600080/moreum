@@ -17,6 +17,7 @@ async function stopSync(){
 }
 async function saveFile(name,text){
   if(inClaude){if(!downloads)return false;try{await downloads.save({filename:name,data:text});return true}catch(e){return false}}
+  if(phone){const b=new TextEncoder().encode(text);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));phone.saveFile(name,name.endsWith("json")?"application/json":"text/plain",btoa(s));return true}
   const a=el("a");a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith("json")?"application/json":"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
 }
 
