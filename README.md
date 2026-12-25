@@ -30,6 +30,10 @@ uvicorn server.main:app --no-access-log
 | `server/backup.py` | 켜 둔 채로 DB 백업 |
 | `build.py` | `src`를 파일 하나(`dist/index.html`)로 합치기 |
 
+## 안드로이드 앱
+
+`android/`는 `python build.py app`으로 만든 화면과 글꼴을 통째로 담은 앱입니다. 인터넷 권한이 없습니다. 오늘의 질문 위젯, 앱 잠그기, 하루 한 번 알림은 `src/phone.js`에 있습니다. 올리는 방법은 [docs/STORE.md](docs/STORE.md)를 봅니다.
+
 ## 기록은 어떻게 지키나
 
 - 기본은 브라우저에만 저장합니다. "이어보기"를 켤 때만 서버에 보냅니다.
