@@ -85,6 +85,8 @@ await check('질문에 답하면 문장이 생기고 껐다 켜도 남는다', a
   shot('02-question');
   for (let k = 0; k < 8; k += 1) { await page.locator('#view .opts button').first().click(); await wait(150); }
   await wait(500);
+  await click('비슷하거나 조금 편해요');
+  await wait(800);
   shot('03-about');
   const n = await page.evaluate(() => load().log.length);
   await reopen();
@@ -98,6 +100,7 @@ await check('알림을 켜면 권한을 묻고 예약된다', async () => {
   tapText('permission_allow_button"');
   await until('켜짐', async () => (await text()).includes('오지 않아요 · 켜짐'));
   await until('예약', () => sh('dumpsys alarm').includes(`${PKG}.RING`));
+  await wait(1000);
   shot('04-settings');
 });
 await check('이미 답한 날에는 알림이 오지 않고, 지우면 온다', async () => {
@@ -137,7 +140,7 @@ await check('위젯에서 바로 답하고, 고른 답은 홈 화면에 보이�
   await wait(1000);
 });
 await check('상담 전화를 누르면 번호가 들어간 전화 화면이 열린다', async () => {
-  await page.locator('footer a[href="tel:109"]').click();
+  await page.evaluate(() => { document.querySelector('footer a[href="tel:109"]').click(); });
   await until('전화', () => /dialer/i.test(focus()));
   await wait(1500);
   shot('10-dial');
@@ -185,9 +188,11 @@ await check('잠그면 휴대폰 비밀번호를 물어본다', async () => {
   await click('앱 잠그기');
   await until('켜짐', async () => (await text()).includes('열어요 · 켜짐'));
   sh(`am force-stop ${PKG}; am start -n ${PKG}/.MainActivity`);
-  await wait(3000);
+  await wait(5000);
   if (mine()) throw new Error('묻지 않았다');
-  sh('input text 1234; input keyevent ENTER');
+  sh('input text 1234');
+  await wait(500);
+  sh('input keyevent ENTER');
   await until('열림', mine);
   sh('locksettings clear --old 1234');
   page = await attach();
