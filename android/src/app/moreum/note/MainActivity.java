@@ -408,10 +408,11 @@ public class MainActivity extends Activity {
             return on && can;
         }
 
-        /** 웹 저장소를 통째로 베껴 둔다. 갑자기 꺼져도 마지막 기록이 남는다. */
+        /** 웹 저장소를 통째로 베껴 둔다. 바로 꺼져도 남게 다 쓸 때까지 기다린다. */
         @JavascriptInterface
+        @SuppressLint("ApplySharedPref") // 화면 스레드가 아니라 다리 스레드에서 돈다
         public void keep(String json) {
-            Question.prefs(MainActivity.this).edit().putString("web", json).apply();
+            Question.prefs(MainActivity.this).edit().putString("web", json).commit();
         }
 
         @JavascriptInterface

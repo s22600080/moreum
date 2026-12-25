@@ -205,10 +205,14 @@ await check('잠그면 휴대폰 비밀번호를 물어본다', async () => {
   sh(`am force-stop ${PKG}; am start -n ${PKG}/.MainActivity`);
   await wait(5000);
   if (mine()) throw new Error('묻지 않았다');
-  sh('input text 1234');
-  await wait(500);
-  sh('input keyevent ENTER');
-  await until('열림', mine);
+  // 비밀번호 화면이 글자를 받을 준비가 늦으면 다시 넣는다
+  for (let k = 0; k < 4 && !mine(); k += 1) {
+    sh('input text 1234');
+    await wait(700);
+    sh('input keyevent ENTER');
+    await until('열림', mine, 5000).catch(() => {});
+  }
+  if (!mine()) throw new Error('안 열렸다');
   sh('locksettings clear --old 1234');
   page = await attach();
   listen();
