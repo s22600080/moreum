@@ -158,7 +158,7 @@ await check('백업 파일을 저장한다', async () => {
   await page.locator('button', { hasText: /꺼내기|백업/ }).first().click();
   await wait(600);
   shot('11-backup');
-  await page.locator('button', { hasText: /파일/ }).first().click();
+  await click('백업 파일로 저장');
   await until('저장 화면', () => /documentsui/i.test(focus()));
   await wait(1500);
   tapText('text="SAVE"');
