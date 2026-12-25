@@ -44,5 +44,5 @@ if(phone){
   window.addEventListener("moreum:back",()=>{if(!atHome)home()});
   window.addEventListener("moreum:reminder",()=>{if(onPhoneScreen)phoneScreen()});
   window.addEventListener("focus",()=>{tellPhone();if(onPhoneScreen)phoneScreen()});
-  document.querySelector("footer").firstChild.textContent="기록은 이 휴대폰에만 있어요. 이 앱은 인터넷을 쓰지 않아서 밖으로 보낼 수 없어요. 폰을 바꾸기 전에는 '지난 기록'에서 백업을 받아 주세요.";
+  document.querySelector("footer").firstChild.textContent="기록은 이 휴대폰에만 있어요. '지난 기록'의 '앱과 웹 잇기'를 켰을 때만 잠가서 보내요. 켜지 않았다면 폰을 바꾸기 전에 백업을 받아 주세요.";
 }

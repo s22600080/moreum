@@ -190,6 +190,28 @@ await check('나 설명서를 그림 카드로 저장한다', async () => {
   await until('파일', () => /PNG/.test(sh('for f in /sdcard/Download/*.png /sdcard/Documents/*.png; do head -c 4 "$f" 2>/dev/null; done; true')));
   await until('앱', mine);
 });
+await check('앱과 웹을 열쇠로 잇는다', async () => {
+  // 진짜 서버 대신 같은 규칙으로 답하는 것을 둔다
+  let kept = null; const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+  const say = (r, status, body) => r.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/v1/vault', (r) => { const m = r.request().method(), b = r.request().postDataJSON?.() ?? null;
+    if (m === 'OPTIONS') return say(r, 204, {});
+    if (m === 'POST') { kept = { blob: b.blob, rev: 1 }; return say(r, 201, { rev: 1 }); }
+    if (!kept) return say(r, 404, {});
+    if (m === 'GET') return say(r, 200, kept);
+    if (m === 'PUT') { kept = { blob: b.blob, rev: kept.rev + 1 }; return say(r, 200, { rev: kept.rev }); }
+    kept = null; return say(r, 200, { ok: true }); });
+  await page.evaluate(() => syncScreen());
+  await click('열쇠 만들고 켜기');
+  await until('켜짐', async () => (await text()).includes('이어보기가 켜져 있어요'));
+  shot('11c-link');
+  if (kept.blob.includes('문자')) throw new Error('잠그지 않고 보냈다');
+  await page.evaluate(() => { const d = load(); d.log = [{ ...stamp(), d: '오늘', ans: [{ q: '연락할 때 더 편한 건?', a: '전화' }], obs: [] }, ...d.log]; store(d); });
+  await until('올림', () => kept.rev > 1);
+  await click('끄고 서버의 기록 지우기');
+  await until('지움', () => kept === null);
+  await page.unroute('**/api/v1/vault');
+});
 await check('글꼴이 앱 안에서 나온다', async () => {
   await page.evaluate(() => document.fonts.load('16px "Gowun Batang"', '몰라도').then((l) => { if (!l.length) throw new Error('없음'); }));
   await page.evaluate(() => { home(); });
