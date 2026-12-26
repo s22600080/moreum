@@ -104,7 +104,7 @@ def test_questions_reload_delete_undo(device):
     assert len(data(p)["log"][0]["ans"]) == n
     pictures(p)
     p.locator("text=지난 기록").click()
-    assert "질문 17번, 그림 3번" in p.inner_text("#view")
+    assert "질문에 17번 답했어요. 그림을 3번" in p.inner_text("#view")
     tap(p, "하나씩 보고 지우기")
     tap(p, "이것 지우기")
     tap(p, "정말 지우기")
@@ -277,3 +277,56 @@ def test_single_file_build(device):
     p.locator("text=지난 기록").click()
     tap(p, "앱과 웹 잇기")
     assert "서버에 연결되지 않았어요" in p.inner_text("#view")
+
+
+def seed(page, answers):
+    page.evaluate("""a => store({...load(), log: [{...stamp(), d: '2026. 12. 1.', ans: a, obs: []}]})""", [dict(q=q, a=a) for q, a in answers])
+
+
+def test_pairs_match_questions(device):
+    bad = device().evaluate("PAIRS.flatMap(([a, b]) => [a, b]).filter(([q, a]) => !(Q.find(x => x[0] === q) || [0, []])[1].includes(a))")
+    assert bad == []
+
+
+def test_pair_note_shows_and_can_be_removed(device):
+    page = device()
+    seed(page, [("속상할 때 더 가까운 쪽은?", "혼자 있고 싶어요"), ("누가 옆에 있어주면?", "좋아요")])
+    page.evaluate("aboutScreen()")
+    assert page.get_by_text("곁에만 있어 주는 사람이").is_visible()
+    page.locator(".pair button").first.click()
+    assert page.locator(".pair").count() == 0
+    page.get_by_role("button", name="되돌리기").click()
+    assert page.locator(".pair").count() == 1
+
+
+def test_back_goes_to_previous_screen(device):
+    page = device()
+    seed(page, [("더 편한 인원은?", "혼자")])
+    page.evaluate("home()")
+    page.get_by_role("button", name="지난 기록").click()
+    page.get_by_role("button", name="하나씩 보고 지우기").click()
+    page.go_back()
+    assert page.locator("#view h2").inner_text() == "지금까지 남긴 것"
+    page.go_back()
+    assert page.locator("#view h2").inner_text() == "몰라도 괜찮아요."
+
+
+def test_back_inside_questions(device):
+    page = device()
+    page.evaluate("startAbout()")
+    first = page.locator("#view h2").inner_text()
+    page.locator(".opts button").first.click()
+    assert page.locator("#view h2").inner_text() != first
+    page.go_back()
+    assert page.locator("#view h2").inner_text() == first
+    page.get_by_role("button", name=re.compile("모르겠어요|고르기 어려워요")).last.click()
+    page.go_back()
+    assert page.locator("#view h2").inner_text() == first
+
+
+def test_reason_beside_unknown_is_kept(device):
+    page = device()
+    page.evaluate("""store({...load(), log: [{...stamp(), d: '2026. 12. 1.', ans: [{q: '더 편한 인원은?', a: '모름', why: '멍해요'}], obs: []}]}); resultNow()""")
+    assert page.get_by_text("모름 (멍해요)").is_visible()
+    page.evaluate("browse()")
+    assert page.get_by_text("모름 (멍해요)").is_visible()

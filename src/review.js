@@ -46,7 +46,8 @@ function tallyParts(){
 }
 function countLine(d){
   const days=new Set(items(d).map(i=>new Date(i.at).toLocaleDateString("ko-KR"))).size,a=d.log.flatMap(s=>s.ans);
-  return days+"일 동안 질문 "+a.length+"번, 그림 "+d.pics.length+"번, 지금 보이는 것 "+d.now.length+"번 남겼어요. 모름과 넘김은 "+(a.filter(x=>none(x.a)).length+d.pics.filter(x=>x.a==="unk").length)+"번이에요.";
+  const what=[[a.length,"질문에 "+a.length+"번 답했어요"],[d.pics.length,"그림을 "+d.pics.length+"번 눌렀어요"],[d.now.length,"내 주변을 "+d.now.length+"번 남겼어요"]].filter(x=>x[0]).map(x=>x[1]).join(". ");
+  return days+"일 동안 "+(what||"나를 돌아봤어요")+". 모름과 넘김은 "+(a.filter(x=>none(x.a)).length+d.pics.filter(x=>x.a==="unk").length)+"번이에요.";
 }
 function pastScreen(){
   load_=load();const d=load_,any=has(d),obs=d.log.flatMap(s=>s.obs);
@@ -55,7 +56,7 @@ function pastScreen(){
     btn("처음으로",home,"main"),
     ...(d.log.some(s=>s.story)?[btn("몇 줄 적은 것 날짜로 보기",timeline)]:[]),
     ...(any?[btn("하나씩 보고 지우기",()=>browse())]:[]),
-    btn("꺼내기와 백업",exportScreen),btn(d.sync?"앱과 웹 잇기: 켜짐":"앱과 웹 잇기",syncScreen),
+    btn("꺼내기와 백업",exportScreen),btn(d.sync?"앱과 웹 잇기: 켜짐":"앱과 웹 잇기",()=>{syncScreen();through(pastScreen)}),
     ...(any||d.sync?[btn("내 기록 모두 지우기",wipeScreen,"text")]:[]));
 }
 function browse(undo,count=20){
@@ -63,13 +64,13 @@ function browse(undo,count=20){
   show(el("h2","남긴 것 하나씩 보기"),...(undo?[el("p","지웠어요.","sub"),btn("되돌리기",()=>{restoreItem(undo);browse()},"main")]:[]),
     ...(l.length?l.slice(0,count).map(it=>{const a=el("article");a.append(el("p",it.day||new Date(it.at).toLocaleString("ko-KR"),"sub"),...it.lines.map(x=>el("p",x)));
       const b=btn("이것 지우기",()=>{b.replaceWith(btn("정말 지우기",()=>{removeItem(it);browse(it)}),btn("그대로 두기",()=>browse(null,count)))});a.append(b);return a}):[el("p","남은 것이 없어요.")]),
-    ...(l.length>count?[btn("더 보기",()=>browse(null,count+20))]:[]),btn("돌아가기",pastScreen));
+    ...(l.length>count?[btn("더 보기",()=>browse(null,count+20))]:[]),btn("돌아가기",pastScreen));through(pastScreen);
 }
 function wipeScreen(){
   const fail=t=>show(el("h2",t),el("p","아직 아무것도 지우지 않았어요."),btn("돌아가기",pastScreen,"main"));
   show(el("h2","기록을 모두 지울까요?"),el("p","되돌릴 수 없어요. 남겨두고 싶으면 먼저 백업해 주세요.","sub"),btn("먼저 백업하기",exportScreen),btn("모두 지우기",async()=>{
     if(load().sync&&!(await stopSync()))return fail("서버의 기록을 지우지 못했어요.");
-    clearDraft();store({});home()}),btn("그대로 두기",pastScreen,"main"));
+    clearDraft();store({});home()}),btn("그대로 두기",pastScreen,"main"));through(pastScreen);
 }
 function plainText(){
   const d=load(),l=[];
@@ -93,5 +94,5 @@ function exportScreen(){
   file.onchange=()=>{const f=file.files[0];if(!f)return;file.value="";if(f.size>5e6)return void(msg.textContent="파일이 너무 커요. 지금 기록은 그대로예요.");f.text().then(back,()=>{msg.textContent="파일을 읽지 못했어요."})};
   show(el("h2","꺼내기와 백업"),t,btn("글 복사하기",()=>copy(plainText()),"main"),btn("글 파일로 저장",()=>save("moreum-records.txt",plainText())),
     btn("백업 파일로 저장",()=>save("moreum-backup.json",backupText())),btn("백업 글 복사하기",()=>copy(backupText())),msg,
-    el("p","백업 불러오기","sub"),file,paste,btn("붙여넣은 백업 불러오기",()=>back(paste.value.trim())),btn("돌아가기",pastScreen));
+    el("p","백업 불러오기","sub"),file,paste,btn("붙여넣은 백업 불러오기",()=>back(paste.value.trim())),btn("돌아가기",pastScreen));through(pastScreen);
 }

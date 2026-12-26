@@ -49,10 +49,10 @@ article p{margin:0 0 8px}
 article button{display:inline-block;width:auto;padding:6px 12px;margin:6px 6px 0 0;font-size:14px}
 footer{margin-top:56px;font-size:13px;color:var(--sub);text-align:center;line-height:1.8}
 .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
-.pics button.pic{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;margin:0;width:100%}
-.pics button.pic svg{width:100%;height:auto;border-radius:12px;display:block}
-.pics button.pic span{font-size:.85rem}
-.pics button.pic:disabled{opacity:1;color:inherit;cursor:default}
+.pics .pic{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;margin:0;width:100%}
+.pics .pic svg{width:100%;height:auto;border-radius:12px;display:block}
+.pics .pic span{font-size:.85rem}
+.pics .pic.still{cursor:default}
 summary{cursor:pointer;padding:14px 4px;text-align:center;text-decoration:underline}
 a{color:var(--acc)}
 a.call{display:block;padding:12px;margin-top:8px;border:1px solid var(--acc);border-radius:14px;text-decoration:none;font-weight:700}
@@ -369,7 +369,7 @@ function merge(a,b){
 // 하나씩 지우기와 되돌리기. 되돌릴 때는 새 이름표를 붙여서, 다른 기기의 "지움" 표시에 다시 지워지지 않게 한다.
 function items(d){
   const rounds=new Map();d.pics.forEach(x=>{const k=x.r||x.t;if(!rounds.has(k))rounds.set(k,[]);rounds.get(k).push(x)});
-  return [...d.log.map(e=>({kind:"log",at:e.at||0,day:e.d,list:[e],lines:e.ans.map(x=>x.q+" → "+x.a)})),
+  return [...d.log.map(e=>({kind:"log",at:e.at||0,day:e.d,list:[e],lines:e.ans.map(x=>x.q+" → "+x.a+(x.why?" ("+x.why+")":""))})),
     ...d.now.map(r=>({kind:"now",at:+new Date(r.t),list:[r],lines:["지금 보이는 것: "+r.v.join(", ")]})),
     ...[...rounds.values()].map(l=>({kind:"pics",at:+new Date(l[0].t),list:l,lines:["그림: "+l.map(picWord).join(", ")]}))].sort((x,y)=>y.at-x.at);
 }
@@ -446,7 +446,10 @@ function grid(l){const g=el("div","","opts"+(l.length>2&&l.every(b=>b.textConten
 function two(l){const g=grid(l);g.className="opts two small";return g}
 function btn(x,f,c){const b=el("button",x,c);b.type="button";b.onclick=f;return b}
 let atHome=true;
-function show(...a){if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
+// 뒤로 가기를 누르면 갈 곳. 화면을 그릴 때마다 처음 화면으로 돌아가고, 필요한 화면만 through로 바꾼다.
+let backTo=null;
+const through=f=>{backTo=f};
+function show(...a){backTo=home;if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
 let shown=false;
 const some=(a,k)=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).slice(0,k).map(x=>x[1]);
 function now(old){
@@ -468,7 +471,7 @@ function nowSeen(){
 }
 const stamp=()=>({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),at:Date.now()});
 function art(body){const d=el("div");d.innerHTML=`<svg viewBox="0 0 120 90" aria-hidden="true">${R(0,0,120,90,BG)}${body}</svg>`;return d.firstChild}
-function pic(id,i,f){const [name,body]=PICS[id][i],b=btn("",f,"pic");b.append(art(body),el("span",name));if(!f)b.disabled=true;return b}
+function pic(id,i,f){const [name,body]=PICS[id][i],b=f?btn("",f,"pic"):el("div","","pic still");b.append(art(body),el("span",name));return b}
 function pictures(old){
   if(!old)commitDraft();
   const seenP=(load().pics||[]).map(x=>x.id),keys=old?old.keys:some(Object.keys(PICS),24).sort((a,b)=>seenP.filter(x=>x===a).length-seenP.filter(x=>x===b).length).slice(0,12),round=old?old.round:Date.now(),got=old?old.got:[];let k=old?old.k:0;
@@ -476,12 +479,16 @@ function pictures(old){
   const ask=()=>{if(k>=keys.length)return end();if(got.length)saveDraft({kind:"p",keys,k,got,round});const id=keys[k],next=a=>{if(a!==null)got.push({t:new Date().toISOString(),r:round,id,a});k++;ask()};
     const g=el("div","","pics");some([0,1],2).forEach(i=>g.append(pic(id,i,()=>next(i))));
     const r=el("div","","row");r.append(btn("그만",got.length?end:home,"text"));const eq=grid([btn("둘 다",()=>next("both")),btn("둘 다 아니",()=>next("none")),btn("모르겠어",()=>next("unk"))]);
-    show(el("p",(k+1)+" / "+keys.length+" · 언제든 그만해도 남아요","sub"),el("h2","눈이 가는 쪽"),g,eq,r)};
+    show(el("p",(k+1)+" / "+keys.length+" · 언제든 그만해도 남아요","sub"),el("h2","눈이 가는 쪽"),g,eq,r);
+    if(k)through(()=>{k--;if(got.length&&got[got.length-1].id===keys[k])got.pop();ask()})};
   ask();
 }
 function picEnd(got){
   const g=el("div","","pics");got.filter(x=>typeof x.a==="number").forEach(x=>g.append(pic(x.id,x.a)));
-  show(el("h2","오늘 눌러 본 것"),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
+  // 전에도 같은 그림을 골랐으면 알려 준다. 센 것뿐이고 뜻을 붙이지 않는다.
+  const all=load().pics||[],again=got.filter(x=>typeof x.a==="number").map(x=>[picWord(x),all.filter(y=>y.id===x.id&&y.a===x.a).length,all.filter(y=>y.id===x.id&&y.a!==x.a&&y.a!=="unk").length]).filter(x=>x[1]>1).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  show(el("h2","오늘 눌러 본 것"),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),
+    ...(again.length?[el("p","전에도 눈이 간 것","sub"),...again.map(([w,k,o])=>{const a=el("article");a.append(el("p",w+" · 지금까지 "+k+"번"+(o?" (다른 쪽은 "+o+"번)":"")));return a}),el("p","누른 횟수예요. 성격을 뜻하지는 않아요.","sub")]:[el("p","몇 번 더 하면 자주 눈이 가는 그림이 보여요.","sub")]),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
 }
 function tile(t,d,f){const b=btn("",f,"tile");b.append(el("strong",t),el("span",d));return b}
 function home(){
@@ -533,18 +540,18 @@ function stuck(s){
   const no=why=>next(s.q,"모름",why);
   show(el("h2","괜찮아요."),el("p","가까운 게 있으면 누르고, 없으면 그냥 넘겨요.","sub"),
     two([btn("해본 적이 없어요",()=>tryIt(s)),btn("다 비슷해요",()=>no("다 비슷함")),btn("다 별로예요",()=>no("다 별로")),btn("말하기 어려워요",()=>words(s)),btn("생각해 본 적 없어요",()=>tryIt(s)),btn("지금은 하기 싫어요",()=>rest(s))]),
-    btn("그냥 다음",()=>next(s.q,"모름"),"main"),btn("질문으로 돌아가기",()=>step(),"text"));
+    btn("그냥 다음",()=>next(s.q,"모름"),"main"),btn("질문으로 돌아가기",()=>step(),"text"));through(()=>step());
 }
 function tryIt(s){
   const g=(Q.find(q=>q[0]===s.q)||[])[2],t=EASY[g]||some(TRY,1)[0];
   const done=a=>next(s.q,"모름","먼저 해봄",{q:"해보기: "+t,a});
-  show(el("p","답하지 않고 먼저 해봐도 돼요","sub"),el("h2",t),grid(["조금 더 해보고 싶어요","생각보다 괜찮아요","별로였어요","특별한 느낌은 없어요","아직 모르겠어요"].map(a=>btn(a,()=>done(a)))),btn("안 할래요",()=>next(s.q,"모름"),"text"));
+  show(el("p","답하지 않고 먼저 해봐도 돼요","sub"),el("h2",t),grid(["조금 더 해보고 싶어요","생각보다 괜찮아요","별로였어요","특별한 느낌은 없어요","아직 모르겠어요"].map(a=>btn(a,()=>done(a)))),btn("안 할래요",()=>next(s.q,"모름"),"text"));through(()=>stuck(s));
 }
 function words(s){
-  show(el("h2","이 중에 가까운 게 있나요?"),el("p",s.q,"sub"),grid(["편한 느낌","불편한 느낌","그냥 그래요","멍해요"].map(w=>btn(w,()=>next(s.q,"모름",w)))),btn("이것도 모르겠어요",()=>next(s.q,"모름"),"text"));
+  show(el("h2","이 중에 가까운 게 있나요?"),el("p",s.q,"sub"),grid(["편한 느낌","불편한 느낌","그냥 그래요","멍해요"].map(w=>btn(w,()=>next(s.q,"모름",w)))),btn("이것도 모르겠어요",()=>next(s.q,"모름"),"text"));through(()=>stuck(s));
 }
 function rest(s){
-  show(el("h2","그럼 여기서 쉬어도 돼요."),el("p","지금까지 누른 것은 남겨 둘게요."),btn("여기서 멈추기",()=>{if(ans.length)keep();home()},"main"),btn("다음 질문 보기",()=>next(s.q,"모름","지금은 하기 싫음")));
+  show(el("h2","그럼 여기서 쉬어도 돼요."),el("p","지금까지 누른 것은 남겨 둘게요."),btn("여기서 멈추기",()=>{if(ans.length)keep();home()},"main"),btn("다음 질문 보기",()=>next(s.q,"모름","지금은 하기 싫음")));through(()=>stuck(s));
 }
 function step(text){
   const note=t=>{if(ans.length||t)saveDraft({kind:"q",steps,n,ans,marks,...(t?{text:t}:{})});else clearDraft()};
@@ -553,10 +560,10 @@ function step(text){
   const s=steps[n];if(s.t==="c"){const d=load();d.seen=[s.q,...(d.seen||[]).filter(x=>x!==s.q)];store(d)}
   const bar=el("div","","bar"),fill=el("i"),a=[bar,el("h2",s.q)];
   fill.style.width=(n+1)/steps.length*100+"%";bar.append(fill);bar.setAttribute("role","img");bar.setAttribute("aria-label",(n+1)+" / "+steps.length);
-  if(s.t==="c"){let lately=false;const t=btn("요즘만 그러면 먼저 여기 누르기",()=>{lately=!lately;t.setAttribute("aria-pressed",lately)},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>btn(o,()=>next(s.q,o,null,null,lately)))),t)}
+  if(s.t==="c"){let lately=false;const t=btn("요즘만 그래요",()=>{lately=!lately;t.setAttribute("aria-pressed",lately);t.textContent=lately?"요즘만 그래요 ✓ 이제 답을 골라요":"요즘만 그래요"},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>btn(o,()=>next(s.q,o,null,null,lately)))),t)}
   if(s.t==="n"){const sel=new Set(),bs=s.o.map(o=>{const b=btn(o,()=>{if(sel.has(o))sel.delete(o);else if(sel.size<2)sel.add(o);b.setAttribute("aria-pressed",sel.has(o))});b.setAttribute("aria-pressed","false");return b});a.push(grid(bs),btn("다음",()=>next(s.q,[...sel].join(", ")||"넘김"),"main"))}
   if(s.t==="w"){const t=el("textarea");if(typeof text==="string")t.value=text;t.oninput=()=>note(t.value.trim());t.setAttribute("aria-label",s.q);a.push(t,el("p","이름이나 연락처는 적지 마세요. 한 단어도 괜찮아요.","sub"),btn("다음",()=>{const v=t.value.trim();if(risky(v))return care(()=>next(s.q,v),()=>{ans.push({q:s.q,a:v});keep()});next(s.q,v||"넘김")},"main"),hardBtn())}
-  const r=el("div","","row");if(n)r.append(btn("이전",()=>{n--;ans.length=marks.pop();step()},"text"));a.push(grid([btn("모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);
+  const r=el("div","","row");if(n)r.append(btn("이전",()=>{n--;ans.length=marks.pop();step()},"text"));a.push(grid([btn(s.o&&s.o.some(o=>o.includes("모르겠어"))?"고르기 어려워요":"모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);if(n)through(()=>{n--;ans.length=marks.pop();step()});
 }
 const hardBtn=()=>btn("지금 많이 힘들어요",()=>show(el("h2","지금 도움을 받아도 돼요."),el("p","이유를 설명하지 못해도 괜찮아요. '힘든데 말을 잘 못 하겠어요'라고만 해도 돼요."),crisis(),el("p","전화가 어려우면 가까운 사람에게 곁에 있어 달라고 해주세요. 적던 것은 남아 있어요."),btn("처음으로",home,"main")),"text");
 function crisis(){const p=el("p");[["109","자살예방상담전화 109"],["15770199","정신건강위기상담 1577-0199"],["119","급하면 119"]].forEach(([n,t])=>{const a=el("a",t,"call");a.href="tel:"+n;p.append(a)});return p}
@@ -588,6 +595,7 @@ function ctxParts(){
 }
 function resultNow(){
   const last=load().log[0],got=last?last.ans.filter(x=>!none(x.a)):[];
+  const why=last?last.ans.filter(x=>x.a==="모름"&&x.why).map(x=>x.q+" → 모름 ("+x.why+")"):[];
   const more=el("details"),sum=el("summary","더 보기");more.append(sum,...noticeParts(2),...tallyParts(),
     btn("답 대신 작은 것 하나 해보기",experiment));
   // 이번 답에서 나온 문장을 먼저 보여 주고, 누른 답 목록은 접어 둔다.
@@ -595,8 +603,9 @@ function resultNow(){
   if(mine.length)more.prepend(...list("이번에 누른 답",got.filter(x=>!WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)));
   if(mine.length)more.prepend(sum);
   show(el("h2",mine.length?"이번에 알게 된 나":"오늘의 결과"),
-    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:
+    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...pairParts(load(),2,()=>resultNow()),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:
       got.length?list("이번에 남긴 것",got.map(x=>x.q+" → "+x.a)):[el("p","이번에는 '모름'이나 넘긴 답만 있었어요. 지금은 묻는 말에 답하기 어려운 상태였다는 것까지가 결과예요. 잘못한 게 아니에요.")]),
+    ...list("모르겠다고 하면서 함께 고른 것",why),
     btn("다른 질문 더 하기",()=>start(false),mine.length?"":"main"),btn("처음으로",home),...ctxParts(),more);
 }
 function story(old){
@@ -611,7 +620,7 @@ function story(old){
 }
 function timeline(){
   const l=load().log.filter(s=>s.story);
-  show(el("h2","날짜를 따라 본 나"),...(l.length?l.map(s=>{const a=el("article");a.append(el("p",s.d,"sub"));s.ans.forEach(x=>a.append(el("p",x.q,"sub"),el("p",x.a)));return a}):[el("p","아직 남긴 것이 없어요.")]),btn("처음으로",home,"main"));
+  show(el("h2","날짜를 따라 본 나"),...(l.length?l.map(s=>{const a=el("article");a.append(el("p",s.d,"sub"));s.ans.forEach(x=>a.append(el("p",x.q,"sub"),el("p",x.a)));return a}):[el("p","아직 남긴 것이 없어요.")]),btn("처음으로",home,"main"));through(pastScreen);
 }
 function card(o){
   const a=el("article");a.append(el("p",o.see),el("p","근거: "+o.from,"sub"),...(o.alt?[el("p","다르게 보면: "+o.alt,"sub")]:[]),el("p",o.ask));
@@ -670,7 +679,8 @@ function tallyParts(){
 }
 function countLine(d){
   const days=new Set(items(d).map(i=>new Date(i.at).toLocaleDateString("ko-KR"))).size,a=d.log.flatMap(s=>s.ans);
-  return days+"일 동안 질문 "+a.length+"번, 그림 "+d.pics.length+"번, 지금 보이는 것 "+d.now.length+"번 남겼어요. 모름과 넘김은 "+(a.filter(x=>none(x.a)).length+d.pics.filter(x=>x.a==="unk").length)+"번이에요.";
+  const what=[[a.length,"질문에 "+a.length+"번 답했어요"],[d.pics.length,"그림을 "+d.pics.length+"번 눌렀어요"],[d.now.length,"내 주변을 "+d.now.length+"번 남겼어요"]].filter(x=>x[0]).map(x=>x[1]).join(". ");
+  return days+"일 동안 "+(what||"나를 돌아봤어요")+". 모름과 넘김은 "+(a.filter(x=>none(x.a)).length+d.pics.filter(x=>x.a==="unk").length)+"번이에요.";
 }
 function pastScreen(){
   load_=load();const d=load_,any=has(d),obs=d.log.flatMap(s=>s.obs);
@@ -679,7 +689,7 @@ function pastScreen(){
     btn("처음으로",home,"main"),
     ...(d.log.some(s=>s.story)?[btn("몇 줄 적은 것 날짜로 보기",timeline)]:[]),
     ...(any?[btn("하나씩 보고 지우기",()=>browse())]:[]),
-    btn("꺼내기와 백업",exportScreen),btn(d.sync?"앱과 웹 잇기: 켜짐":"앱과 웹 잇기",syncScreen),
+    btn("꺼내기와 백업",exportScreen),btn(d.sync?"앱과 웹 잇기: 켜짐":"앱과 웹 잇기",()=>{syncScreen();through(pastScreen)}),
     ...(any||d.sync?[btn("내 기록 모두 지우기",wipeScreen,"text")]:[]));
 }
 function browse(undo,count=20){
@@ -687,13 +697,13 @@ function browse(undo,count=20){
   show(el("h2","남긴 것 하나씩 보기"),...(undo?[el("p","지웠어요.","sub"),btn("되돌리기",()=>{restoreItem(undo);browse()},"main")]:[]),
     ...(l.length?l.slice(0,count).map(it=>{const a=el("article");a.append(el("p",it.day||new Date(it.at).toLocaleString("ko-KR"),"sub"),...it.lines.map(x=>el("p",x)));
       const b=btn("이것 지우기",()=>{b.replaceWith(btn("정말 지우기",()=>{removeItem(it);browse(it)}),btn("그대로 두기",()=>browse(null,count)))});a.append(b);return a}):[el("p","남은 것이 없어요.")]),
-    ...(l.length>count?[btn("더 보기",()=>browse(null,count+20))]:[]),btn("돌아가기",pastScreen));
+    ...(l.length>count?[btn("더 보기",()=>browse(null,count+20))]:[]),btn("돌아가기",pastScreen));through(pastScreen);
 }
 function wipeScreen(){
   const fail=t=>show(el("h2",t),el("p","아직 아무것도 지우지 않았어요."),btn("돌아가기",pastScreen,"main"));
   show(el("h2","기록을 모두 지울까요?"),el("p","되돌릴 수 없어요. 남겨두고 싶으면 먼저 백업해 주세요.","sub"),btn("먼저 백업하기",exportScreen),btn("모두 지우기",async()=>{
     if(load().sync&&!(await stopSync()))return fail("서버의 기록을 지우지 못했어요.");
-    clearDraft();store({});home()}),btn("그대로 두기",pastScreen,"main"));
+    clearDraft();store({});home()}),btn("그대로 두기",pastScreen,"main"));through(pastScreen);
 }
 function plainText(){
   const d=load(),l=[];
@@ -717,7 +727,7 @@ function exportScreen(){
   file.onchange=()=>{const f=file.files[0];if(!f)return;file.value="";if(f.size>5e6)return void(msg.textContent="파일이 너무 커요. 지금 기록은 그대로예요.");f.text().then(back,()=>{msg.textContent="파일을 읽지 못했어요."})};
   show(el("h2","꺼내기와 백업"),t,btn("글 복사하기",()=>copy(plainText()),"main"),btn("글 파일로 저장",()=>save("moreum-records.txt",plainText())),
     btn("백업 파일로 저장",()=>save("moreum-backup.json",backupText())),btn("백업 글 복사하기",()=>copy(backupText())),msg,
-    el("p","백업 불러오기","sub"),file,paste,btn("붙여넣은 백업 불러오기",()=>back(paste.value.trim())),btn("돌아가기",pastScreen));
+    el("p","백업 불러오기","sub"),file,paste,btn("붙여넣은 백업 불러오기",()=>back(paste.value.trim())),btn("돌아가기",pastScreen));through(pastScreen);
 }
 </script>
 <script>
@@ -765,6 +775,40 @@ const ABOUT=[
 const ABOUT_N=8;
 const lineId=(q,a)=>("me|"+q+"|"+a).slice(0,60);
 
+// 겹쳐 보기: 두 답을 나란히 놓으면 보이는 것. 서로 어긋나 보이는 답도 그대로 짚는다. 성격 이름은 붙이지 않는다.
+// [[질문,보기],[질문,보기],문장]. 보기를 바꾸면 여기도 고친다(시험이 확인한다).
+const PAIRS=[
+[["속상할 때 더 가까운 쪽은?","혼자 있고 싶어요"],["누가 옆에 있어주면?","좋아요"],"속상하면 혼자 있고 싶은데, 누가 옆에 있는 것도 좋다고 했어요. 말을 걸지 않고 곁에만 있어 주는 사람이 맞을지도 몰라요."],
+[["속상할 때 더 가까운 쪽은?","말하고 싶어요"],["도움이 필요하면?","기다려요"],"말하고 싶은 마음은 있는데 먼저 꺼내지는 못하고 기다려요. '무슨 일 있어?' 하고 물어봐 달라고 미리 부탁해 두면 좋겠어요."],
+[["속상할 때 더 가까운 쪽은?","말하고 싶어요"],["내 이야기를 하는 건?","어려워요"],"말하고 싶은데 내 이야기는 어렵다고 했어요. 문자나 그림처럼 말이 아닌 길이 편할 수도 있어요."],
+[["거절하는 건?","어려워요"],["부탁을 받으면?","시간이 필요해요"],"거절이 어렵고 답할 시간도 필요해요. '생각해 보고 말해 줄게'를 먼저 말해 두면 숨 쉴 틈이 생겨요."],
+[["거절하는 건?","어려워요"],["부탁을 받으면?","바로 답해요"],"거절이 어려운데 답은 바로 하는 편이에요. 원하지 않는 일까지 맡게 될 때가 있는지 한 번 떠올려 봐요."],
+[["시작할 때 더 가까운 쪽은?","미루게 돼요"],["마감이 있으면?","힘이 나요"],"시작은 미루지만 마감이 있으면 힘이 나요. 스스로 작은 마감을 만들어 두는 게 통할 수 있어요."],
+[["시작할 때 더 가까운 쪽은?","미루게 돼요"],["마감이 있으면?","얼어붙어요"],"시작도 어렵고 마감이 오면 얼어붙어요. 의지 문제라기보다 첫 단계가 너무 큰 건 아닌지 살펴봐도 좋아요."],
+[["할 일이 있을 때 더 편한 건?","순서가 정해진 것"],["더 나은 쪽은?","한 번에 하나"],"순서가 정해져 있고 한 번에 하나일 때 편해요. 할 일을 번호로 적고 맨 위 하나만 보는 방법을 써 볼 만해요."],
+[["할 일이 있을 때 더 편한 건?","그때그때 정하는 것"],["마감이 있으면?","얼어붙어요"],"그때그때 하는 게 편한데 마감이 오면 얼어붙어요. 순서 대신 '언제까지'만 넉넉히 적어 두는 게 맞을지도 몰라요."],
+[["설명을 들을 때 더 편한 건?","글로 읽기"],["연락할 때 더 편한 건?","문자"],"설명도 연락도 글이 편하다고 했어요. 중요한 말은 글로 받고 싶다고 말해 두어도 돼요."],
+[["설명을 들을 때 더 편한 건?","말로 듣기"],["연락할 때 더 편한 건?","문자"],"설명은 말로 듣는 게 좋은데 연락은 문자가 편해요. 내가 원할 때 듣는 음성 메시지가 맞을 수도 있어요."],
+[["더 편한 인원은?","혼자"],["쉰 것 같은 느낌은 언제?","누구와 있은 뒤"],"혼자가 제일 편한데, 쉰 느낌은 누군가와 있은 뒤에 든대요. 편한 것과 채워지는 것이 서로 다를 수 있어요."],
+[["더 편한 인원은?","혼자"],["쉰 것 같은 느낌은 언제?","혼자 있은 뒤"],"혼자가 편하고, 혼자 있어야 쉰 것 같아요. 약속 다음 날을 비워 두는 게 나를 돕는 일일 수 있어요."],
+[["더 편한 인원은?","여럿"],["쉰 것 같은 느낌은 언제?","혼자 있은 뒤"],"여럿이 편한데 쉬려면 혼자 있어야 해요. 즐거운 날 뒤에도 지칠 수 있다는 뜻일지 몰라요."],
+[["아무것도 안 할 때는?","초조해요"],["쉬고 싶을 때 가까운 건?","눕기"],"누워서 쉬지만 아무것도 안 하면 초조해져요. 끝나는 시각을 정해 두고 누우면 마음이 놓일 수도 있어요."],
+[["화가 나면?","속에 둬요"],["감정이 생기면 먼저 알게 되는 곳은?","몸"],"화를 속에 두는데 감정은 몸에서 먼저 느껴져요. 어깨나 배가 먼저 알려 주고 있을지도 몰라요."],
+[["실수를 하면?","오래 생각나요"],["더 듣고 싶은 말은?","괜찮아"],"실수가 오래 남고, 듣고 싶은 말은 '괜찮아'예요. 가까운 사람에게 그렇게 말해 달라고 알려 줘도 돼요."],
+[["실수를 하면?","오래 생각나요"],["더 듣고 싶은 말은?","잘했어"],"실수가 오래 남는데 듣고 싶은 말은 '잘했어'예요. 잘한 일도 실수만큼 적어 두면 어떨까요?"],
+[["도움이 필요하면?","혼자 해요"],["누가 옆에 있어주면?","좋아요"],"도움은 혼자 해결하지만 곁에 누가 있는 건 좋아요. 해결해 주는 사람보다 옆에 앉아 주는 사람이 편할 수 있어요."],
+[["새 것을 배울 때는?","먼저 해봐요"],["설명을 들을 때 더 편한 건?","글로 읽기"],"먼저 해 보고, 막히면 글로 읽는 쪽이 편해 보여요."],
+];
+// 최근 답 두 개가 맞으면 문장이 된다. "지금은 아니에요"로 뺀 것은 다시 내지 않는다.
+function pairNotes(d){
+  const last=new Map();d.log.forEach(e=>{if(!e.story)e.ans.forEach(x=>{if(!none(x.a)&&!last.has(x.q))last.set(x.q,x.a)})});
+  return PAIRS.filter(([a,b])=>last.get(a[0])===a[1]&&last.get(b[0])===b[1]).map(([a,b,text])=>({id:lineId("겹|"+a[0].slice(0,14)+a[1],b[0].slice(0,14)+b[1]),text,from:a[0]+" → "+a[1]+" / "+b[0]+" → "+b[1]})).filter(x=>d.noted[x.id]!=="아닌 것 같아");
+}
+function pairParts(d,max,again){
+  const l=pairNotes(d).slice(0,max);if(!l.length)return [];
+  return [el("p","답을 겹쳐 보면 (틀릴 수 있어요)","sub"),...l.map(o=>{const a=el("article","","me pair");a.append(el("p",o.text),el("p","근거: "+o.from,"use"),btn("지금은 아니에요",()=>{const x=load();x.noted={...x.noted,[o.id]:"아닌 것 같아"};store(x);again(o)},"undo"));return a})];
+}
+
 // 칸마다 가장 최근 답을 쓴다. 전에 다르게 답했으면 그것도 함께 보여 준다. "지금은 아니에요"로 뺀 문장은 숨긴다.
 function aboutMe(d){
   const got=new Map();
@@ -787,7 +831,7 @@ function aboutSteps(d){
 function startAbout(){commitDraft();steps=aboutSteps(load());n=0;ans=[];marks=[];step()}
 
 function aboutText(d){
-  return ["나 설명서","고른 답을 옮긴 거예요. 바뀔 수 있어요.",...aboutMe(d).filter(s=>s.lines.length).flatMap(s=>["","["+s.name+"]",...s.lines.map(l=>"- "+l.text)])].join("\n");
+  return ["나 설명서","고른 답을 옮긴 거예요. 바뀔 수 있어요.",...aboutMe(d).filter(s=>s.lines.length).flatMap(s=>["","["+s.name+"]",...s.lines.map(l=>"- "+l.text)]),...(pairNotes(d).length?["","[겹쳐 보면]",...pairNotes(d).map(o=>"- "+o.text)]:[])].join("\n");
 }
 function aboutParts(d,fix){
   return aboutMe(d).filter(s=>s.lines.length).map(s=>{
@@ -802,7 +846,7 @@ function aboutScreen(gone){
   const copy=()=>{const fail=()=>{msg.textContent="복사하지 못했어요. 화면을 찍어 두어도 돼요."};try{navigator.clipboard.writeText(aboutText(load())).then(()=>{msg.textContent="복사했어요. 보여 주고 싶은 사람에게 붙여 넣으면 돼요."},fail)}catch(e){fail()}};
   const back=gone&&gone.id?[el("p","뺐어요.","sub"),btn("되돌리기",()=>{const x=load();x.noted={...x.noted,[gone.id]:"맞아"};store(x);aboutScreen()})]:[];
   if(!k)return show(el("h2","아직 비어 있어요."),...back,el("p","질문 8개에 답하면 여기에 문장이 생겨요. 모르겠으면 넘겨도 돼요."),btn("시작하기",startAbout,"main"),btn("처음으로",home));
-  show(el("h2","나 설명서"),el("p","내가 고른 답을 문장으로 옮긴 거예요. 성격 검사가 아니고, 언제든 바뀔 수 있어요.","sub"),...back,...aboutParts(d,true),
+  show(el("h2","나 설명서"),el("p","내가 고른 답을 문장으로 옮긴 거예요. 성격 검사가 아니고, 언제든 바뀔 수 있어요.","sub"),...back,...pairParts(d,6,aboutScreen),...aboutParts(d,true),
     ...(blank.length?[el("p","아직 빈칸: "+blank.join(", "),"sub")]:[]),
     btn("질문 "+ABOUT_N+"개 더 하기",startAbout,"main"),btn("그림 카드로 만들기",cardScreen),btn("글로 복사하기",copy),msg,btn("처음으로",home));
 }
@@ -854,10 +898,14 @@ function cardScreen(){
   const picks=parts.map(s=>{const b=btn(s.name,()=>{if(on.has(s.name)){if(on.size===1){msg.textContent="한 칸은 남겨 주세요.";return}on.delete(s.name)}else on.add(s.name);flag(b,on.has(s.name));draw()});flag(b,on.has(s.name));return b});
   const row=(cls,bs)=>{const r=el("div","",cls);r.append(...bs);return r};
   const save=async()=>{if(!made)return;msg.textContent=await saveImage("나-설명서.png",made)?(phone?"":"그림을 저장했어요."):"저장하지 못했어요. 화면을 찍어 두어도 돼요."};
+  // 휴대폰의 공유 창이 있으면 바로 보낸다. 없으면 저장 단추만 둔다.
+  const file=()=>{const [h,b]=made.split(","),raw=atob(b);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],"나-설명서.png",{type:"image/png"})};
+  let canShare=false;try{canShare=!!navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.png",{type:"image/png"})]})}catch(e){}
+  const send=async()=>{if(!made)return;try{await navigator.share({files:[file()],title:"나 설명서"});msg.textContent=""}catch(e){if(e.name!=="AbortError")msg.textContent="보내지 못했어요. 그림으로 저장해서 보내 주세요."}};
   draw();
   show(el("h2","나 설명서 카드"),el("p","보여 주고 싶은 칸만 골라 그림 한 장으로 만들어요. 저장하기 전에는 어디에도 남지 않아요.","sub"),img,row("papers",papers),
     el("p",parts.some(s=>s.name===HARD)&&!on.has(HARD)?"넣을 칸. '"+HARD+"'는 꺼 두었어요. 넣고 싶으면 눌러요.":"넣을 칸","sub"),row("opts small",picks),
-    btn("그림으로 저장하기",save,"main"),msg,btn("나 설명서로 돌아가기",()=>aboutScreen()),btn("처음으로",home,"text"));
+    ...(canShare?[btn("친구에게 보내기",send,"main")]:[]),btn("그림으로 저장하기",save,canShare?"":"main"),msg,btn("나 설명서로 돌아가기",()=>aboutScreen()),btn("처음으로",home,"text"));through(()=>aboutScreen());
 }
 </script>
 <script>
@@ -1012,7 +1060,7 @@ if(phone){
 <script>
 "use strict";
 home();tellPhone();fromWidget();
-window.addEventListener("popstate",()=>{if(!atHome)home()});
+window.addEventListener("popstate",()=>{if(atHome)return;const f=backTo||home;f();if(!atHome)try{window.history.pushState({moreum:1},"")}catch(e){}});
 if(serverOn){
   document.getElementById("legal").hidden=false;
   const again=()=>{if(!document.hidden)connectServer().catch(()=>{})};

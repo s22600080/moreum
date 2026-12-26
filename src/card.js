@@ -44,8 +44,12 @@ function cardScreen(){
   const picks=parts.map(s=>{const b=btn(s.name,()=>{if(on.has(s.name)){if(on.size===1){msg.textContent="한 칸은 남겨 주세요.";return}on.delete(s.name)}else on.add(s.name);flag(b,on.has(s.name));draw()});flag(b,on.has(s.name));return b});
   const row=(cls,bs)=>{const r=el("div","",cls);r.append(...bs);return r};
   const save=async()=>{if(!made)return;msg.textContent=await saveImage("나-설명서.png",made)?(phone?"":"그림을 저장했어요."):"저장하지 못했어요. 화면을 찍어 두어도 돼요."};
+  // 휴대폰의 공유 창이 있으면 바로 보낸다. 없으면 저장 단추만 둔다.
+  const file=()=>{const [h,b]=made.split(","),raw=atob(b);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],"나-설명서.png",{type:"image/png"})};
+  let canShare=false;try{canShare=!!navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.png",{type:"image/png"})]})}catch(e){}
+  const send=async()=>{if(!made)return;try{await navigator.share({files:[file()],title:"나 설명서"});msg.textContent=""}catch(e){if(e.name!=="AbortError")msg.textContent="보내지 못했어요. 그림으로 저장해서 보내 주세요."}};
   draw();
   show(el("h2","나 설명서 카드"),el("p","보여 주고 싶은 칸만 골라 그림 한 장으로 만들어요. 저장하기 전에는 어디에도 남지 않아요.","sub"),img,row("papers",papers),
     el("p",parts.some(s=>s.name===HARD)&&!on.has(HARD)?"넣을 칸. '"+HARD+"'는 꺼 두었어요. 넣고 싶으면 눌러요.":"넣을 칸","sub"),row("opts small",picks),
-    btn("그림으로 저장하기",save,"main"),msg,btn("나 설명서로 돌아가기",()=>aboutScreen()),btn("처음으로",home,"text"));
+    ...(canShare?[btn("친구에게 보내기",send,"main")]:[]),btn("그림으로 저장하기",save,canShare?"":"main"),msg,btn("나 설명서로 돌아가기",()=>aboutScreen()),btn("처음으로",home,"text"));through(()=>aboutScreen());
 }
