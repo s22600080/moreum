@@ -22,8 +22,8 @@ CREATE_PER_HOUR = 10
 TOKEN = re.compile(r"Bearer ([0-9a-f]{64})")
 BLOB = r"^[A-Za-z0-9+/]{16}\.[A-Za-z0-9+/]+={0,2}$"
 HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
-    "font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
+    "font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
@@ -153,6 +153,9 @@ def create_app(db_path: str | None = None) -> FastAPI:
         mail = html.escape(contact) if re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", contact) else ""
         return page.replace("<!--CONTACT-->", f'<a href="mailto:{mail}">{mail}</a>' if mail else "아직 정해지지 않았습니다.")
 
+    fonts = SRC.parent / "dist" / "fonts"
+    if fonts.is_dir():
+        app.mount("/fonts", StaticFiles(directory=fonts), name="fonts")
     app.mount("/", StaticFiles(directory=SRC, html=True), name="site")
     return app
 

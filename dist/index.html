@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>모름도 괜찮아</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* layout: one centred column; question in a soft card, answers as large tiles, quiet actions below */
 :root{--bg:#f4f1ec;--paper:#fffdfa;--ink:#27242f;--sub:#6b6675;--line:#e4ded6;--acc:#5b4b8a;--soft:#ece7f6;--on:#fff}
@@ -541,7 +541,7 @@ function start(foggy){
 let marks=[];
 // 이전으로 돌아가면 전에 고른 답을 표시해 준다
 let was=null;
-function goBack(){const at=marks.pop();was=ans[ans.length-1];ans.length=at;n--;step()}
+function goBack(){if(!marks.length)return home();const at=marks.pop();was=ans.length>at?ans[ans.length-1]:null;ans.length=at;n--;step()}
 function next(q,a,why,extra,lately){was=null;marks.push(ans.length);if(extra)ans.push(extra);const x=why?{q,a,why}:{q,a};if(lately)x.lately=true;ans.push(x);n++;step()}
 function stuck(s){
   const no=why=>next(s.q,"모름",why);
@@ -565,13 +565,13 @@ function step(text){
   note(typeof text==="string"?text:"");
   if(n>=steps.length)return finish();
   const s=steps[n];if(s.t==="c"){const d=load();d.seen=[s.q,...(d.seen||[]).filter(x=>x!==s.q)];store(d)}
-  const bar=el("div","","bar"),fill=el("i"),a=[bar,el("h2",s.q)];
+  const bar=el("div","","bar"),fill=el("i"),a=[bar,el("p",(n+1)+" / "+steps.length,"sub"),el("h2",s.q)];
   fill.style.width=(n+1)/steps.length*100+"%";bar.append(fill);bar.setAttribute("role","img");bar.setAttribute("aria-label",(n+1)+" / "+steps.length);
   if(s.t==="c"){let lately=false;const t=btn("요즘만 그래요",()=>{lately=!lately;t.setAttribute("aria-pressed",lately);t.textContent=lately?"요즘만 그래요 ✓ 이제 답을 골라요":"요즘만 그래요"},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>{const b=btn(o,()=>next(s.q,o,null,null,lately));if(was&&was.q===s.q)b.setAttribute("aria-pressed",was.a===o);return b})),t)}
   if(s.t==="n"){const sel=new Set(),bs=s.o.map(o=>{const b=btn(o,()=>{if(sel.has(o))sel.delete(o);else if(sel.size<2)sel.add(o);b.setAttribute("aria-pressed",sel.has(o))});b.setAttribute("aria-pressed","false");return b});a.push(grid(bs),btn("다음",()=>next(s.q,[...sel].join(", ")||"넘김"),"main"))}
   if(s.t==="w"){const t=el("textarea");if(typeof text==="string")t.value=text;t.oninput=()=>note(t.value.trim());t.setAttribute("aria-label",s.q);a.push(t,el("p","이름이나 연락처는 적지 마세요. 한 단어도 괜찮아요.","sub"),btn("다음",()=>{const v=t.value.trim();if(risky(v))return care(()=>next(s.q,v),()=>{ans.push({q:s.q,a:v});keep()});next(s.q,v||"넘김")},"main"),hardBtn())}
-  const last=n&&ans[ans.length-1],fresh=last&&steps[n-1].t==="c"&&!none(last.a)&&last.a!=="없어요"?(lineOf(last.q,last.a)||last.a)+(last.lately?" (요즘만)":""):"";a.splice(1,0,el("p",fresh?"‘"+fresh+"’ 담았어요":"","fresh"));
-  const r=el("div","","row");if(n)r.append(btn("이전",goBack,"text"));a.push(grid([btn(s.o&&s.o.some(o=>o.includes("모르겠어"))?"고르기 어려워요":"모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);if(n)through(goBack);
+  const last=n&&ans[ans.length-1],fresh=last&&steps[n-1].t==="c"&&!none(last.a)&&last.a!=="없어요"?(lineOf(last.q,last.a)||last.a)+(last.lately?" (요즘만)":""):"";a.splice(2,0,el("p",fresh?"‘"+fresh+"’ 담았어요":"","fresh"));
+  const r=el("div","","row");if(n)r.append(btn("이전",goBack,"text"));a.push(grid([btn(s.o&&s.o.some(o=>o.includes("모르겠어"))?"고르기 어려워요":"모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);marks.push(ans.length);n++;step()},"text"));a.push(r);if(!n)a.push(el("p","모르겠어요: 까닭을 같이 골라요 · 넘기기: 답 없이 다음으로 · 그만할래요: 여기까지의 답으로 결과를 봐요","sub"));show(...a);if(n)through(goBack);
 }
 const hardBtn=()=>btn("지금 많이 힘들어요",()=>show(el("h2","지금 도움을 받아도 돼요."),el("p","이유를 설명하지 못해도 괜찮아요. '힘든데 말을 잘 못 하겠어요'라고만 해도 돼요."),crisis(),el("p","전화가 어려우면 가까운 사람에게 곁에 있어 달라고 해주세요. 적던 것은 남아 있어요."),btn("처음으로",home,"main")),"text");
 function crisis(){const p=el("p");[["109","자살예방상담전화 109"],["15770199","정신건강위기상담 1577-0199"],["119","급하면 119"]].forEach(([n,t])=>{const a=el("a",t,"call");a.href="tel:"+n;p.append(a)});return p}
