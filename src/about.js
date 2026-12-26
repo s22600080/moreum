@@ -85,6 +85,7 @@ function aboutMe(d){
   return ABOUT.map(([name,use,qs])=>({name,use,lines:Object.entries(qs).filter(([q,m])=>got.has(q)&&m[got.get(q).a]).map(([q,m])=>{const g=got.get(q);
     return {id:lineId(q,g.a),text:m[g.a]+(g.lately?" (요즘만)":""),old:g.old.filter(a=>m[a]),unknown:g.unknown}}).filter(x=>d.noted[x.id]!=="아닌 것 같아")}));
 }
+const lineOf=(q,a)=>{for(const s of ABOUT)if(s[2][q]&&s[2][q][a])return s[2][q][a]};
 const aboutCount=d=>aboutMe(d).reduce((k,s)=>k+s.lines.length,0);
 // 아직 문장이 없는 칸부터 고르게 묻는다. 다 답했으면 오래전에 답한 것부터 다시 묻는다.
 function aboutSteps(d){
@@ -99,8 +100,47 @@ function aboutSteps(d){
 }
 function startAbout(){commitDraft();steps=aboutSteps(load());n=0;ans=[];marks=[];step()}
 
+// 좋아하는 쪽: 취향을 묻는 질문에서 고른 것을 그대로 모으고, 그중 하나로 바로 해 볼 작은 일을 권한다. 성격은 짐작하지 않는다.
+// [질문, 이름표, 해볼 일]. 없다는 답은 넣지 않는다.
+const LIKES=[
+["둘 중 눈이 더 가는 색은?","색",a=>a+"색 물건 하나 찾아보기"],
+["어느 풍경에 더 눈이 가요?","풍경",a=>a+" 사진이나 영상 하나 보기"],
+["어느 소리가 더 괜찮아요?","소리",a=>({"빗소리":"빗소리 5분 틀어 두기","음악":"좋아하는 곡 하나만 끝까지 듣기","조용함":"조용한 곳에 5분 앉아 있기"})[a]],
+["더 끌리는 소리는?","듣기 좋은 것",a=>a+" 나오는 영상 하나 틀어 보기"],
+["어느 촉감이 더 좋아요?","촉감",a=>a.replace(" 것","")+" 물건 하나 만져 보기"],
+["어느 동물에 더 눈이 가요?","동물",a=>a+" 사진 세 장 보기"],
+["더 끌리는 맛은?","맛",a=>a.replace(" 맛","")+" 간식이나 음식 하나 먹어 보기"],
+["더 반가운 냄새는?","냄새",a=>({"비누":"비누로 천천히 손 씻기","빵":"빵집 앞을 지나가 보기","비 온 뒤":"비 온 날 창문 열어 보기","책":"책 한 권 펼쳐 냄새 맡아 보기"})[a]],
+["눈이 가는 계절은?","계절",a=>a+"에 찍은 사진 하나 찾아보기"],
+["더 끌리는 재료는?","재료",a=>({"종이":"종이 한 장 접어 보기","천":"좋아하는 천 만져 보기","나무":"나무로 된 물건 하나 찾아보기","흙":"화분 흙 한 번 만져 보기"})[a]],
+["더 눈이 가는 것은?","이야깃거리",a=>({"사람 이야기":"짧은 인터뷰 하나 보기","자연":"나무나 하늘 1분 보기","기계":"무언가 돌아가는 모습 하나 보기","예술":"그림이나 음악 하나 고르기"})[a]],
+["더 해볼 만한 것은?","몸을 쓰는 법",a=>({"몸 쓰기":"5분만 걸어 보기","머리 쓰기":"퍼즐 하나 풀어 보기","손 쓰기":"아무거나 하나 만들어 보기"})[a]],
+["더 오래 볼 수 있는 건?","볼거리",a=>({"영상":"보고 싶던 영상 하나 보기","글":"짧은 글 한 쪽 읽기","그림이나 사진":"마음에 드는 사진 한 장 저장하기"})[a]],
+["새로 배운다면?","배우고 싶은 것",a=>({"언어":"인사말 하나 배워 보기","악기":"악기 소리 하나 찾아 듣기","요리":"만들어 보고 싶은 음식 하나 고르기","운동":"스트레칭 하나 따라 해 보기"})[a]],
+];
+const LIKE_N=6;
+function likes(d){
+  const got=new Map();d.log.forEach(e=>{if(!e.story)e.ans.forEach(x=>{if(none(x.a)||x.a==="없어요")return;if(!got.has(x.q))got.set(x.q,[]);got.get(x.q).push(x.a)})});
+  return LIKES.filter(([q])=>got.has(q)).map(([q,name,todo])=>{const l=got.get(q),a=l[0];return {q,name,a,k:l.filter(x=>x===a).length,todo:todo(a)}}).filter(x=>x.todo&&d.noted[lineId(x.q,x.a)]!=="아닌 것 같아").sort((x,y)=>y.k-x.k);
+}
+function startLikes(){
+  commitDraft();const d=load(),odd=new Set(d.odd),seen=new Map();d.log.forEach((e,i)=>e.ans.forEach(x=>{if(!seen.has(x.q))seen.set(x.q,i)}));
+  steps=some(LIKES.map(x=>x[0]).filter(q=>!odd.has(q)),LIKES.length).sort((a,b)=>(seen.has(b)?seen.get(b):1e6)-(seen.has(a)?seen.get(a):1e6)).slice(0,LIKE_N).map(q=>({t:"c",q,o:Q.find(x=>x[0]===q)[1]}));
+  n=0;ans=[];marks=[];step();
+}
+// 문장보다 먼저 보여 준다: "그래서 내가 뭘 좋아하는데?"에 대한 답
+function likeParts(d,again){
+  const l=likes(d);
+  if(!l.length)return [btn("내가 뭘 좋아하는지 골라 보기 · 질문 "+LIKE_N+"개",startLikes,"big")];
+  const a=el("article","","me likes"),pick=some(l,1)[0];a.append(el("h3","내가 끌리는 것"));
+  const ul=el("ul");l.slice(0,8).forEach(x=>{const li=el("li");li.append(el("span",x.name,"use"),el("strong",x.a),...(x.k>1?[el("span",x.k+"번 골랐어요","was")]:[]));ul.append(li)});a.append(ul);
+  a.append(el("p","오늘 하나만 해 본다면: "+pick.todo));
+  const r=el("div","","row");if(l.length>1)r.append(btn("다른 것 보기",again,"text"));r.append(btn(l.length<LIKES.length?"끌리는 것 더 찾기":"다시 골라 보기",startLikes,"text"));a.append(r);
+  return [a];
+}
+
 function aboutText(d){
-  return ["나 설명서","고른 답을 옮긴 거예요. 바뀔 수 있어요.",...aboutMe(d).filter(s=>s.lines.length).flatMap(s=>["","["+s.name+"]",...s.lines.map(l=>"- "+l.text)]),...(pairNotes(d).length?["","[겹쳐 보면]",...pairNotes(d).map(o=>"- "+o.text)]:[])].join("\n");
+  return ["나 설명서","고른 답을 옮긴 거예요. 바뀔 수 있어요.",...(likes(d).length?["","[내가 끌리는 것]",...likes(d).map(x=>"- "+x.name+": "+x.a)]:[]),...aboutMe(d).filter(s=>s.lines.length).flatMap(s=>["","["+s.name+"]",...s.lines.map(l=>"- "+l.text)]),...(pairNotes(d).length?["","[겹쳐 보면]",...pairNotes(d).map(o=>"- "+o.text)]:[])].join("\n");
 }
 function aboutParts(d,fix){
   return aboutMe(d).filter(s=>s.lines.length).map(s=>{
@@ -115,7 +155,7 @@ function aboutScreen(gone){
   const copy=()=>{const fail=()=>{msg.textContent="복사하지 못했어요. 화면을 찍어 두어도 돼요."};try{navigator.clipboard.writeText(aboutText(load())).then(()=>{msg.textContent="복사했어요. 보여 주고 싶은 사람에게 붙여 넣으면 돼요."},fail)}catch(e){fail()}};
   const back=gone&&gone.id?[el("p","뺐어요.","sub"),btn("되돌리기",()=>{const x=load();x.noted={...x.noted,[gone.id]:"맞아"};store(x);aboutScreen()})]:[];
   if(!k)return show(el("h2","아직 비어 있어요."),...back,el("p","질문 8개에 답하면 여기에 문장이 생겨요. 모르겠으면 넘겨도 돼요."),btn("시작하기",startAbout,"main"),btn("처음으로",home));
-  show(el("h2","나 설명서"),el("p","내가 고른 답을 문장으로 옮긴 거예요. 성격 검사가 아니고, 언제든 바뀔 수 있어요.","sub"),...back,...pairParts(d,6,aboutScreen),...aboutParts(d,true),
+  show(el("h2","나 설명서"),el("p","내가 고른 답을 문장으로 옮긴 거예요. 성격 검사가 아니고, 언제든 바뀔 수 있어요.","sub"),...back,...likeParts(d,()=>aboutScreen()),...pairParts(d,6,aboutScreen),...aboutParts(d,true),
     ...(blank.length?[el("p","아직 빈칸: "+blank.join(", "),"sub")]:[]),
     btn("질문 "+ABOUT_N+"개 더 하기",startAbout,"main"),btn("그림 카드로 만들기",cardScreen),btn("글로 복사하기",copy),msg,btn("처음으로",home));
 }

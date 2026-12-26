@@ -59,7 +59,7 @@ function home(){
   more.append(el("summary","다른 방법"),g,btn("만든 이유",basis,"text"));
   const go=btn("",startAbout,"main hero");go.append(el("strong",k?"질문 "+ABOUT_N+"개 더 하기":"나 알아보기"),el("span",k?"빈칸부터 채워요":"고르기만 하는 질문 "+ABOUT_N+"개. 2분쯤 걸려요"));
   const pics=btn("",()=>pictures(),"big");pics.append(el("strong","그림 보고 누르기"),el("span","질문도 싫은 날에"));
-  show(el("h2","몰라도 괜찮아요."),el("p","고르다 보면 나에 대한 문장이 하나씩 생겨요.","sub"),...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big")]:[]),go,pics,btn("지난 기록",pastScreen),more,btn("병원에 가 볼 때인가요?",helpCheck,"text"));
+  show(el("h2","몰라도 괜찮아요."),el("p","고르다 보면 나에 대한 문장이 하나씩 생겨요.","sub"),...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big")]:[]),go,(()=>{const b=btn("",startLikes,"big");b.append(el("strong","내가 뭘 좋아하는지 찾기"),el("span","질문 "+LIKE_N+"개. 바로 해 볼 것도 하나 나와요"));return b})(),pics,btn("지난 기록",pastScreen),more,btn("병원에 가 볼 때인가요?",helpCheck,"text"));
   atHome=true;
 }
 function helpCheck(){
@@ -128,6 +128,7 @@ function step(text){
   if(s.t==="c"){let lately=false;const t=btn("요즘만 그래요",()=>{lately=!lately;t.setAttribute("aria-pressed",lately);t.textContent=lately?"요즘만 그래요 ✓ 이제 답을 골라요":"요즘만 그래요"},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>{const b=btn(o,()=>next(s.q,o,null,null,lately));if(was&&was.q===s.q)b.setAttribute("aria-pressed",was.a===o);return b})),t)}
   if(s.t==="n"){const sel=new Set(),bs=s.o.map(o=>{const b=btn(o,()=>{if(sel.has(o))sel.delete(o);else if(sel.size<2)sel.add(o);b.setAttribute("aria-pressed",sel.has(o))});b.setAttribute("aria-pressed","false");return b});a.push(grid(bs),btn("다음",()=>next(s.q,[...sel].join(", ")||"넘김"),"main"))}
   if(s.t==="w"){const t=el("textarea");if(typeof text==="string")t.value=text;t.oninput=()=>note(t.value.trim());t.setAttribute("aria-label",s.q);a.push(t,el("p","이름이나 연락처는 적지 마세요. 한 단어도 괜찮아요.","sub"),btn("다음",()=>{const v=t.value.trim();if(risky(v))return care(()=>next(s.q,v),()=>{ans.push({q:s.q,a:v});keep()});next(s.q,v||"넘김")},"main"),hardBtn())}
+  const last=n&&ans[ans.length-1],fresh=last&&steps[n-1].t==="c"&&!none(last.a)&&last.a!=="없어요"?(lineOf(last.q,last.a)||last.a)+(last.lately?" (요즘만)":""):"";a.splice(1,0,el("p",fresh?"‘"+fresh+"’ 담았어요":"","fresh"));
   const r=el("div","","row");if(n)r.append(btn("이전",goBack,"text"));a.push(grid([btn(s.o&&s.o.some(o=>o.includes("모르겠어"))?"고르기 어려워요":"모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);if(n)through(goBack);
 }
 const hardBtn=()=>btn("지금 많이 힘들어요",()=>show(el("h2","지금 도움을 받아도 돼요."),el("p","이유를 설명하지 못해도 괜찮아요. '힘든데 말을 잘 못 하겠어요'라고만 해도 돼요."),crisis(),el("p","전화가 어려우면 가까운 사람에게 곁에 있어 달라고 해주세요. 적던 것은 남아 있어요."),btn("처음으로",home,"main")),"text");
@@ -169,8 +170,10 @@ function resultNow(){
   const mine=last?aboutParts({log:[last],noted:load().noted}):[];
   if(mine.length)more.prepend(...list("이번에 누른 답",got.filter(x=>!WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)));
   if(mine.length)more.prepend(sum);
-  show(el("h2",mine.length?"이번에 알게 된 나":"오늘의 결과"),
-    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...pairParts(load(),2,()=>resultNow()),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:
+  const liked=!!last&&likes({log:[last],noted:load().noted}).length>=(mine.length?3:1);
+  show(el("h2",mine.length||liked?"이번에 알게 된 나":"오늘의 결과"),
+    ...(liked?likeParts(load(),()=>resultNow()):[]),
+    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...pairParts(load(),2,()=>resultNow()),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:liked?[btn("나 설명서 보기",()=>aboutScreen(),"main")]:
       got.length?list("이번에 남긴 것",got.map(x=>x.q+" → "+x.a)):[el("p",last&&last.ans.every(x=>x.a==="넘김")?"이번에는 모두 넘겼어요. 그래도 괜찮아요.":"이번에는 고른 답이 없어서 문장도 없어요. 그래도 괜찮아요. 모르겠다고 누른 것도 남겨 두었어요.")]),
     ...list("모르겠다고 한 것과 그때 고른 말",why),
     btn("다른 질문 더 하기",()=>start(false),mine.length?"":"main"),btn("처음으로",home),...ctxParts(),more);
