@@ -365,3 +365,27 @@ def test_back_shows_old_answer_and_counts_skips_apart(device):
     tap(p, "지난 기록")
     text = p.inner_text("#view")
     assert "번 답했어요" not in text and "넘김은 8번" in text and "답하기 어려웠던 때가 많아요" not in text
+
+
+def test_likes_are_only_what_was_picked(device):
+    """끌리는 것에는 고른 답만 나오고, 없다는 답과 아니라고 한 답은 빠진다."""
+    p = device()
+    p.evaluate("""store({...load(), log: [{...stamp(), d: '2026. 12. 1.', obs: [], ans: [
+      {q: '어느 풍경에 더 눈이 가요?', a: '바다'}, {q: '어느 동물에 더 눈이 가요?', a: '없어요'}, {q: '새로 배운다면?', a: '모름'}]}]}); aboutScreen()""")
+    card = p.locator(".likes")
+    assert "바다" in card.inner_text() and "오늘 하나만 해 본다면" in card.inner_text()
+    assert card.locator("li").count() == 1
+
+
+def test_every_like_question_and_answer_exists(device):
+    """해볼 일을 적어 둔 질문이 실제 질문 목록에 있고, 고를 수 있는 답마다 할 일이 있다."""
+    p = device()
+    assert p.evaluate("LIKES.filter(([q]) => !Q.find(x => x[0] === q)).map(x => x[0])") == []
+    assert p.evaluate("LIKES.flatMap(([q, , f]) => Q.find(x => x[0] === q)[1].filter(a => !['없어요', '모르겠어요'].includes(a) && !f(a)).map(a => q + a))") == []
+
+
+def test_new_sentence_is_shown_right_away(device):
+    p = device()
+    p.evaluate("steps=[{t:'c',q:'어느 풍경에 더 눈이 가요?',o:['바다','숲']},{t:'c',q:'새로 배운다면?',o:['언어']}];n=0;ans=[];marks=[];step()")
+    p.get_by_role("button", name="바다").click()
+    assert p.get_by_text("‘바다 쪽에 눈이 가요.’ 담았어요").is_visible()
