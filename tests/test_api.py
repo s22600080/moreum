@@ -114,3 +114,11 @@ def test_backup_opens_and_keeps_seven(path, tmp_path):
     assert len(list((tmp_path / "b").iterdir())) == 7
     with TestClient(create_app(str(made))) as c:
         assert c.get("/api/vault", headers=A).json()["blob"] == BLOB
+
+
+def test_salt_survives_restart(tmp_path):
+    """서버를 다시 켜도 같은 주소는 같은 사람으로 센다."""
+    from server.main import kept_salt
+
+    first = kept_salt(tmp_path / "data" / "salt")
+    assert len(first) == 32 and kept_salt(tmp_path / "data" / "salt") == first
