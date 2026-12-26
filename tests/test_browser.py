@@ -42,9 +42,11 @@ def browser():
 def device(browser, site):
     made = []
 
-    def make(url=None, **kw):
+    def make(url=None, fast=True, **kw):
         ctx = browser.new_context(viewport={"width": 375, "height": 740}, **kw)
         ctx.set_default_timeout(6000)
+        if fast:  # 로봇은 사람보다 빨리 누른다. 두 번 누르기 막이에 걸리지 않게 시계를 빨리 돌린다
+            ctx.add_init_script("{const n=performance.now.bind(performance);let k=0;performance.now=()=>n()+(k+=1000)}")
         page = ctx.new_page()
         page.errors = []
         page.on("pageerror", lambda e: page.errors.append(str(e)))
@@ -104,7 +106,7 @@ def test_questions_reload_delete_undo(device):
     assert len(data(p)["log"][0]["ans"]) == n
     pictures(p)
     p.locator("text=지난 기록").click()
-    assert "질문에 17번 답했어요. 그림을 3번" in p.inner_text("#view")
+    assert "질문에 16번 답했어요. 그림을 3번" in p.inner_text("#view")
     tap(p, "하나씩 보고 지우기")
     tap(p, "이것 지우기")
     tap(p, "정말 지우기")
@@ -156,10 +158,10 @@ def test_two_devices_lock_merge_and_erase(device, site):
     b.locator("text=지난 기록").click()
     tap(b, "앱과 웹 잇기")
     b.get_by_label("열쇠 넣기").fill("A" * 28)
-    tap(b, "이 열쇠로 이어보기")
+    tap(b, "이 열쇠로 잇기")
     b.wait_for_selector("text=그 열쇠로 저장된 기록이 없어요")
     b.get_by_label("열쇠 넣기").fill(key.lower())
-    tap(b, "이 열쇠로 이어보기")
+    tap(b, "이 열쇠로 잇기")
     b.wait_for_selector("text=지금까지 남긴 것")
     assert data(b)["log"][0]["ans"][0]["a"] == "비밀문장"
     # 서버에는 글도 열쇠도 없다
@@ -330,3 +332,36 @@ def test_reason_beside_unknown_is_kept(device):
     assert page.get_by_text("모름 (멍해요)").is_visible()
     page.evaluate("browse()")
     assert page.get_by_text("모름 (멍해요)").is_visible()
+
+
+def test_double_tap_does_not_answer_next_question(device):
+    """같은 자리를 빨리 두 번 눌러도 못 본 다음 질문에는 답이 남지 않는다."""
+    p = device(fast=False)
+    p.locator(".hero").click()
+    p.wait_for_timeout(400)
+    spot = p.locator(".opts button").first.bounding_box()
+    x, y = spot["x"] + 30, spot["y"] + 10
+    p.mouse.click(x, y)
+    p.mouse.click(x, y)
+    assert p.evaluate("[n, ans.length]") == [1, 1]
+    p.wait_for_timeout(400)
+    p.mouse.click(x, y)
+    assert p.evaluate("[n, ans.length]") == [2, 2]
+
+
+def test_back_shows_old_answer_and_counts_skips_apart(device):
+    p = device()
+    p.locator(".hero").click()
+    first = p.locator(".opts button").first
+    word = first.text_content()
+    first.click()
+    tap(p, "이전")
+    assert p.locator('.opts button[aria-pressed="true"]').text_content() == word
+    for _ in range(8):
+        tap(p, "넘기기")
+    tap(p, "모르겠어요")
+    assert "모두 넘겼어요" in p.inner_text("#view")
+    tap(p, "처음으로")
+    tap(p, "지난 기록")
+    text = p.inner_text("#view")
+    assert "번 답했어요" not in text and "넘김은 8번" in text and "답하기 어려웠던 때가 많아요" not in text

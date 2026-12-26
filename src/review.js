@@ -19,8 +19,8 @@ function notices(d){
   const all=d.log.filter(x=>!x.story).flatMap(x=>x.ans),out=themeNotes(d);
   const ch=all.filter(x=>GROUP(x.q)),wr=all.filter(x=>WRITE.includes(x.q)),done=l=>l.filter(x=>!none(x.a)).length;
   if(wr.length>=4&&ch.length>=10&&done(ch)/ch.length-done(wr)/wr.length>=.4)out.push({id:"write",see:"고르는 것보다 직접 적는 게 더 어려울 수도 있어요.",from:"고르는 질문 "+ch.length+"개 중 "+done(ch)+"개, 적는 질문 "+wr.length+"개 중 "+done(wr)+"개에 답했어요."});
-  const g=new Map();ch.forEach(x=>{const k=GROUP(x.q);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
-  g.forEach((l,k)=>{const no=l.length-done(l);if(l.length>=5&&no/l.length>=.6)out.push({id:"blank-"+k,see:"'"+k+"' 질문에는 답하기 어려웠던 때가 많아요. 피곤했거나 질문이 이상해서일 수도 있어요.",from:l.length+"번 중 "+no+"번이 모름이나 넘김이었어요."})});
+  const g=new Map();d.log.filter(x=>!x.story).forEach(e=>e.ans.filter(x=>GROUP(x.q)).forEach(x=>{const k=GROUP(x.q);if(!g.has(k))g.set(k,Object.assign([],{day:new Set()}));g.get(k).push(x);g.get(k).day.add(e.d)}));
+  g.forEach((l,k)=>{const no=l.length-done(l);if(l.length>=5&&no/l.length>=.6&&l.day.size>1)out.push({id:"blank-"+k,see:"'"+k+"' 질문에는 답하기 어려웠던 때가 많아요. 피곤했거나 질문이 이상해서일 수도 있어요.",from:l.length+"번 중 "+no+"번이 모름이나 넘김이었어요."})});
   return out.filter(o=>d.noted[o.id]!=="아닌 것 같아");
 }
 
@@ -28,7 +28,7 @@ function notices(d){
 function tally(d){
   const by=new Map(),add=(q,a)=>{if(!by.has(q))by.set(q,[]);by.get(q).push(a)};
   d.log.filter(s=>!s.story).forEach(s=>s.ans.forEach(x=>add(x.q,none(x.a)?null:x.a)));
-  d.pics.forEach(x=>add("그림 "+PICS[x.id].map(y=>y[0]).join("/"),x.a==="unk"?null:x.a==="both"?"둘 다":x.a==="none"?"둘 다 아니":PICS[x.id][x.a][0]));
+  d.pics.forEach(x=>add("그림 "+PICS[x.id].map(y=>y[0]).join("/"),x.a==="unk"?null:x.a==="both"?"둘 다":x.a==="none"?"둘 다 아니에요":PICS[x.id][x.a][0]));
   const same=[],changed=[],unknown=[];
   by.forEach((v,q)=>{const k=v.filter(x=>x!==null),u=[...new Set(k)];
     if(!k.length)unknown.push(q);else if(u.length>1)changed.push(q+" → "+u.join(", "));else if(k.length>1)same.push([k.length,q+" → "+u[0]+" ("+k.length+"번)"])});
@@ -46,13 +46,14 @@ function tallyParts(){
 }
 function countLine(d){
   const days=new Set(items(d).map(i=>new Date(i.at).toLocaleDateString("ko-KR"))).size,a=d.log.flatMap(s=>s.ans);
-  const what=[[a.length,"질문에 "+a.length+"번 답했어요"],[d.pics.length,"그림을 "+d.pics.length+"번 눌렀어요"],[d.now.length,"내 주변을 "+d.now.length+"번 남겼어요"]].filter(x=>x[0]).map(x=>x[1]).join(". ");
-  return days+"일 동안 "+(what||"나를 돌아봤어요")+". 모름과 넘김은 "+(a.filter(x=>none(x.a)).length+d.pics.filter(x=>x.a==="unk").length)+"번이에요.";
+  const said=a.filter(x=>!none(x.a)).length,no=a.length-said+d.pics.filter(x=>x.a==="unk").length;
+  const what=[[said,"질문에 "+said+"번 답했어요"],[d.pics.length,"그림을 "+d.pics.length+"번 봤어요"],[d.now.length,"내 주변을 "+d.now.length+"번 남겼어요"]].filter(x=>x[0]).map(x=>x[1]).join(". ");
+  return days+"일 동안 "+(what||"나를 돌아봤어요")+"."+(no?" 모름과 넘김은 "+no+"번이에요.":"");
 }
-function pastScreen(){
+function pastScreen(said){said=said===true;
   load_=load();const d=load_,any=has(d),obs=d.log.flatMap(s=>s.obs);
   show(el("h2","지금까지 남긴 것"),el("p",any?countLine(d):"아직 없어요. 한 번 눌러보면 여기에 쌓여요."),...(aboutCount(d)?[btn("나 설명서 보기",()=>aboutScreen())]:[]),
-    ...noticeParts(6),...tallyParts(),...fold("예전에 들은 말",obs.map(card)),...(any?fold("나를 어떻게 느끼나요?",knowParts()):[]),
+    ...noticeParts(6),...tallyParts(),...fold("예전에 들은 말",obs.map(card)),...(any?fold("나를 어떻게 느끼나요?",knowParts(said)).map(x=>{x.open=said;return x}):[]),
     btn("처음으로",home,"main"),
     ...(d.log.some(s=>s.story)?[btn("몇 줄 적은 것 날짜로 보기",timeline)]:[]),
     ...(any?[btn("하나씩 보고 지우기",()=>browse())]:[]),
@@ -62,7 +63,7 @@ function pastScreen(){
 function browse(undo,count=20){
   const l=items(load());
   show(el("h2","남긴 것 하나씩 보기"),...(undo?[el("p","지웠어요.","sub"),btn("되돌리기",()=>{restoreItem(undo);browse()},"main")]:[]),
-    ...(l.length?l.slice(0,count).map(it=>{const a=el("article");a.append(el("p",it.day||new Date(it.at).toLocaleString("ko-KR"),"sub"),...it.lines.map(x=>el("p",x)));
+    ...(l.length?l.slice(0,count).map(it=>{const a=el("article");a.append(el("p",it.day||new Date(it.at).toLocaleDateString("ko-KR"),"sub"),...it.lines.map(x=>el("p",x)));
       const b=btn("이것 지우기",()=>{b.replaceWith(btn("정말 지우기",()=>{removeItem(it);browse(it)}),btn("그대로 두기",()=>browse(null,count)))});a.append(b);return a}):[el("p","남은 것이 없어요.")]),
     ...(l.length>count?[btn("더 보기",()=>browse(null,count+20))]:[]),btn("돌아가기",pastScreen));through(pastScreen);
 }
