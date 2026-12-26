@@ -22,8 +22,8 @@ CREATE_PER_HOUR = 10
 TOKEN = re.compile(r"Bearer ([0-9a-f]{64})")
 BLOB = r"^[A-Za-z0-9+/]{16}\.[A-Za-z0-9+/]+={0,2}$"
 HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
-    "font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
+    "font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
@@ -78,11 +78,23 @@ def client_address(request: Request, trust_proxy: bool) -> str:
     return request.client.host if request.client else "?"
 
 
+def kept_salt(file: Path) -> bytes:
+    """다시 켜도 같은 값을 써서, 재시작으로 시간당 만들기 제한이 풀리지 않게 한다."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(os.open(file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as f:
+            f.write(secrets.token_bytes(32))
+    except FileExistsError:
+        pass
+    value = file.read_bytes()
+    return value if len(value) == 32 else secrets.token_bytes(32)
+
+
 def create_app(db_path: str | None = None) -> FastAPI:
     path = db_path or os.environ.get("MOREUM_DB", "data/moreum.db")
     trust_proxy = os.environ.get("TRUST_PROXY") == "1"
     contact = os.environ.get("CONTACT_EMAIL", "").strip()
-    salt = secrets.token_bytes(32)  # 주소는 원문으로 남기지 않는다
+    salt = kept_salt(Path(path).parent / "salt")  # 주소는 원문으로 남기지 않는다
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -153,6 +165,9 @@ def create_app(db_path: str | None = None) -> FastAPI:
         mail = html.escape(contact) if re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", contact) else ""
         return page.replace("<!--CONTACT-->", f'<a href="mailto:{mail}">{mail}</a>' if mail else "아직 정해지지 않았습니다.")
 
+    fonts = SRC.parent / "dist" / "fonts"
+    if fonts.is_dir():
+        app.mount("/fonts", StaticFiles(directory=fonts), name="fonts")
     app.mount("/", StaticFiles(directory=SRC, html=True), name="site")
     return app
 

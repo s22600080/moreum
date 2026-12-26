@@ -389,3 +389,18 @@ def test_new_sentence_is_shown_right_away(device):
     p.evaluate("steps=[{t:'c',q:'어느 풍경에 더 눈이 가요?',o:['바다','숲']},{t:'c',q:'새로 배운다면?',o:['언어']}];n=0;ans=[];marks=[];step()")
     p.get_by_role("button", name="바다").click()
     assert p.get_by_text("‘바다 쪽에 눈이 가요.’ 담았어요").is_visible()
+
+
+def test_skip_odd_question_then_back(device):
+    """첫 질문을 이상하다고 넘긴 뒤 이전을 눌러도 멈추지 않는다."""
+    p = device()
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.evaluate("startLikes()")
+    first = p.locator("h2").inner_text()
+    p.get_by_role("button", name="질문이 이상해요").click()
+    p.wait_for_timeout(400)
+    p.get_by_role("button", name="이전", exact=True).click()
+    p.wait_for_timeout(400)
+    assert p.locator("h2").inner_text() == first
+    assert not errors

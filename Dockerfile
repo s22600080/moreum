@@ -4,6 +4,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY server server
 COPY src src
+COPY dist/fonts dist/fonts
 RUN useradd -m app && mkdir /data && chown app /data
 USER app
 ENV MOREUM_DB=/data/moreum.db

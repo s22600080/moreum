@@ -66,6 +66,6 @@ pytest
 - **Vercel에 올릴 때:** 저장소를 그대로 가져오면 `vercel.json`대로 `dist/`만 올라갑니다. 기록은 각자의 브라우저에 남고 앱과 웹 잇기는 꺼집니다. `src/`를 고치면 `python build.py`를 돌린 뒤 `dist/`도 함께 올립니다.
 - 앱과 웹 잇기까지 쓰려면 아래처럼 서버를 띄웁니다.
 - Fly.io에 올릴 때: `fly launch --no-deploy --copy-config` → `fly volumes create moreum_data --size 1 --region nrt` → `fly secrets set CONTACT_EMAIL=내이메일` → `fly deploy` → `fly scale count 1`. 실제로 올려 보지는 못했습니다.
-- 글꼴을 Google Fonts에서 불러옵니다. 원하지 않으면 `src/index.html`의 글꼴 줄을 지워도 됩니다.
+- 글꼴은 `dist/fonts`에 들어 있어 구글에 접속하지 않습니다. 바꿀 때만 `python build.py fonts`를 돌립니다.
 - 위험한 문장 감지(`src/risk.js`)는 정해 둔 표현을 찾는 것이라 놓칠 수 있습니다. 전문가의 확인이 필요합니다.
 - 질문이 이해되는지, 도움이 되는지는 아직 확인하지 못했습니다. 정신건강 전문가의 검토도 받지 않았습니다.
