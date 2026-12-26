@@ -8,7 +8,7 @@ let remote=null,pushing=false,dirty=false;
 async function push(){
   if(!remote||!load().sync)return;if(pushing){dirty=true;return}pushing=true;
   try{do{dirty=false;const {sync,...rest}=load();await remote.set(rest)}while(dirty&&load().sync)}
-  catch(e){say("이어보기 저장을 하지 못했어요. 이 기기에는 남아 있어요.")}
+  catch(e){say("다른 기기와 잇는 저장을 하지 못했어요. 이 기기에는 남아 있어요.")}
   pushing=false;
 }
 async function stopSync(){
@@ -55,7 +55,7 @@ async function vault(key){
       for(let i=0;i<4;i++){
         const r=await call("PUT",{blob:await lock(d),base:rev});
         if(r.ok){rev=(await r.json()).rev;return}
-        if(r.status===404){store({...load(),sync:false});dropKey();remote=null;say("다른 기기에서 이어보기를 껐어요. 이 기기의 기록은 남아 있어요.");return}
+        if(r.status===404){store({...load(),sync:false});dropKey();remote=null;say("다른 기기에서 앱과 웹 잇기를 껐어요. 이 기기의 기록은 남아 있어요.");return}
         if(r.status!==409)throw Error(r.status);
         const other=await v.get();if(!other)continue;
         const m=merge(load(),other);store({...m,sync:true});const {sync,...rest}=load();d=rest;   // 다른 기기가 먼저 저장했으면 합쳐서 다시
@@ -81,14 +81,14 @@ async function connectServer(){
 
 function syncScreen(){
   const on=load().sync,off=el("h2","지금은 쓸 수 없어요."),back=btn("돌아가기",pastScreen,"main");
-  if(on&&getKey())return show(el("h2","이어보기가 켜져 있어요."),...(remote?[]:[el("p","지금은 인터넷에 연결되지 않았어요. 이 기기에 남겨 두었다가 연결되면 이어요.","sub")]),...keyParts(getKey()),btn("그대로 두기",pastScreen,"main"),
+  if(on&&getKey())return show(el("h2","앱과 웹 잇기가 켜져 있어요."),...(remote?[]:[el("p","지금은 인터넷에 연결되지 않았어요. 이 기기에 남겨 두었다가 연결되면 이어요.","sub")]),...keyParts(getKey()),btn("그대로 두기",pastScreen,"main"),
     btn("끄고 서버의 기록 지우기",async()=>{if(await stopSync())pastScreen();else show(el("h2","끄지 못했어요."),el("p","잠시 뒤 다시 해주세요."),back)}));
   if(!serverOn||!(window.crypto&&crypto.subtle))return show(off,el("p","서버에 연결되지 않았어요. 기록은 이 기기에 남아 있어요. '꺼내기와 백업'으로 옮길 수도 있어요."),back);
   const msg=el("p","","sub");msg.setAttribute("role","status");
   const inp=el("textarea");inp.style.minHeight="64px";inp.setAttribute("aria-label","열쇠 넣기");inp.placeholder="다른 기기에서 만든 열쇠";
   show(el("h2","앱과 웹을 이을까요?"),el("p","이름도 이메일도 필요 없어요. 대신 열쇠를 하나 만들어요. 기록은 이 기기에서 잠근 뒤 서버에 보내서, 서버를 운영하는 사람도 읽을 수 없어요."),
     btn("열쇠 만들고 켜기",async()=>{const k=newKey();try{const v=await vault(k),{sync,...d}=load();await v.create(d);localStorage.setItem(LOCK,k);remote=v;store({...load(),sync:true});syncScreen()}catch(e){msg.textContent=e.message==="429"?"너무 여러 번 만들었어요. 한 시간 뒤에 다시 해주세요.":"켜지 못했어요. 기록은 이 기기에 그대로 있어요."}},"main"),
-    el("p","이미 열쇠가 있다면","sub"),inp,btn("이 열쇠로 이어보기",async()=>{const k=cleanKey(inp.value);if(k.length!==28)return void(msg.textContent="열쇠는 28글자예요. 다시 확인해 주세요.");
+    el("p","이미 열쇠가 있다면","sub"),inp,btn("이 열쇠로 잇기",async()=>{const k=cleanKey(inp.value);if(k.length!==28)return void(msg.textContent="열쇠는 28글자예요. 다시 확인해 주세요.");
       try{const v=await vault(k),d=await v.get();if(!d)return void(msg.textContent="그 열쇠로 저장된 기록이 없어요.");localStorage.setItem(LOCK,k);remote=v;store({...merge(load(),d),sync:true});pastScreen()}catch(e){msg.textContent="이어보지 못했어요. 잠시 뒤 다시 해주세요."}}),msg,btn("안 켤게요",pastScreen));
 }
 function keyParts(k){

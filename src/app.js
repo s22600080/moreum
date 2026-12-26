@@ -4,9 +4,14 @@ const view=document.getElementById("view");let steps=[],n=0,ans=[];
 function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
 function grid(l){const g=el("div","","opts"+(l.length>2&&l.every(b=>b.textContent.length<=9)?" two":""));g.append(...l);return g}
 function two(l){const g=grid(l);g.className="opts two small";return g}
-function btn(x,f,c){const b=el("button",x,c);b.type="button";b.onclick=f;return b}
+// 화면이 바뀐 직후 같은 자리를 또 누른 것은 두 번 누르기다. 못 본 다음 질문에 답이 남지 않게 버린다. 글쇠로 누른 것(detail 0)은 그대로 받는다.
+let shownAt=-1e9,spot=[0,0];const DOUBLE=300;
+function btn(x,f,c){const b=el("button",x,c);b.type="button";b.onclick=e=>{const p=[e.clientX,e.clientY],twice=e.detail&&performance.now()-shownAt<DOUBLE&&Math.hypot(p[0]-spot[0],p[1]-spot[1])<30;if(e.detail)spot=p;if(!twice)f(e)};return b}
 let atHome=true;
-function show(...a){if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
+// 뒤로 가기를 누르면 갈 곳. 화면을 그릴 때마다 처음 화면으로 돌아가고, 필요한 화면만 through로 바꾼다.
+let backTo=null;
+const through=f=>{backTo=f};
+function show(...a){backTo=home;if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;shownAt=performance.now();view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
 let shown=false;
 const some=(a,k)=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).slice(0,k).map(x=>x[1]);
 function now(old){
@@ -28,20 +33,24 @@ function nowSeen(){
 }
 const stamp=()=>({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),at:Date.now()});
 function art(body){const d=el("div");d.innerHTML=`<svg viewBox="0 0 120 90" aria-hidden="true">${R(0,0,120,90,BG)}${body}</svg>`;return d.firstChild}
-function pic(id,i,f){const [name,body]=PICS[id][i],b=btn("",f,"pic");b.append(art(body),el("span",name));if(!f)b.disabled=true;return b}
+function pic(id,i,f){const [name,body]=PICS[id][i],b=f?btn("",f,"pic"):el("div","","pic still");b.append(art(body),el("span",name));return b}
 function pictures(old){
   if(!old)commitDraft();
   const seenP=(load().pics||[]).map(x=>x.id),keys=old?old.keys:some(Object.keys(PICS),24).sort((a,b)=>seenP.filter(x=>x===a).length-seenP.filter(x=>x===b).length).slice(0,12),round=old?old.round:Date.now(),got=old?old.got:[];let k=old?old.k:0;
   const end=()=>{clearDraft();if(got.length){const d=load();d.pics=[...got,...(d.pics||[])].slice(0,MAX.pics);store(d)}picEnd(got)};
   const ask=()=>{if(k>=keys.length)return end();if(got.length)saveDraft({kind:"p",keys,k,got,round});const id=keys[k],next=a=>{if(a!==null)got.push({t:new Date().toISOString(),r:round,id,a});k++;ask()};
     const g=el("div","","pics");some([0,1],2).forEach(i=>g.append(pic(id,i,()=>next(i))));
-    const r=el("div","","row");r.append(btn("그만",got.length?end:home,"text"));const eq=grid([btn("둘 다",()=>next("both")),btn("둘 다 아니",()=>next("none")),btn("모르겠어",()=>next("unk"))]);
-    show(el("p",(k+1)+" / "+keys.length+" · 언제든 그만해도 남아요","sub"),el("h2","눈이 가는 쪽"),g,eq,r)};
+    const r=el("div","","row");r.append(btn("그만",got.length?end:home,"text"));const eq=grid([btn("둘 다",()=>next("both")),btn("둘 다 아니에요",()=>next("none")),btn("모르겠어요",()=>next("unk"))]);
+    show(el("p",(k+1)+" / "+keys.length+" · 언제든 그만해도 남아요","sub"),el("h2","눈이 가는 쪽"),g,eq,r);
+    if(k)through(()=>{k--;if(got.length&&got[got.length-1].id===keys[k])got.pop();ask()})};
   ask();
 }
 function picEnd(got){
   const g=el("div","","pics");got.filter(x=>typeof x.a==="number").forEach(x=>g.append(pic(x.id,x.a)));
-  show(el("h2","오늘 눌러 본 것"),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
+  // 전에도 같은 그림을 골랐으면 알려 준다. 센 것뿐이고 뜻을 붙이지 않는다.
+  const all=load().pics||[],again=got.filter(x=>typeof x.a==="number").map(x=>[picWord(x),all.filter(y=>y.id===x.id&&y.a===x.a).length,all.filter(y=>y.id===x.id&&y.a!==x.a&&y.a!=="unk").length]).filter(x=>x[1]>1).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  show(el("h2","오늘 눌러 본 것"),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),
+    ...(again.length?[el("p","전에도 눈이 간 것","sub"),...again.map(([w,k,o])=>{const a=el("article");a.append(el("p",w+" · 지금까지 "+k+"번"+(o?" (다른 쪽은 "+o+"번)":"")));return a}),el("p","누른 횟수예요. 성격을 뜻하지는 않아요.","sub")]:[el("p","몇 번 더 하면 자주 눈이 가는 그림이 보여요.","sub")]),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
 }
 function tile(t,d,f){const b=btn("",f,"tile");b.append(el("strong",t),el("span",d));return b}
 function home(){
@@ -64,10 +73,10 @@ function helpCheck(){
   const a=el("a","이 목록의 출처 (미국 국립정신건강연구소, 영어)");a.href="https://www.nimh.nih.gov/health/publications/my-mental-health-do-i-need-help";
   show(el("h2","지난 2주 동안 심했던 것이 있나요?"),el("p","해당하는 것을 모두 눌러요. 안 눌러도 돼요.","sub"),grid(bs),btn("다 골랐어요",done,"main"),a,btn("처음으로",home,"text"));
 }
-function knowParts(){
+function knowParts(said){
   const l=load().self||[];
-  const r=grid(KNOW.map(v=>btn(v,()=>{const d=load(),day=new Date().toLocaleDateString("ko-KR");d.self=[{t:Date.now(),d:day,v},...(d.self||[]).filter(x=>x.d!==day)].slice(0,200);store(d);pastScreen()})));
-  return [el("p","전과 비교하면, 나를 어떻게 느껴요? (2주에 한 번쯤이면 돼요)","sub"),r,...l.slice(0,6).map(x=>{const a=el("article");a.append(el("p",x.d+" · "+x.v));return a})];
+  const r=grid(KNOW.map(v=>btn(v,()=>{const d=load(),day=new Date().toLocaleDateString("ko-KR");d.self=[{t:Date.now(),d:day,v},...(d.self||[]).filter(x=>x.d!==day)].slice(0,200);store(d);pastScreen(true)})));
+  return [...(said?[el("p","남겼어요. 아래에 있어요.","sub")]:[]),el("p","전과 비교하면, 나를 어떻게 느껴요? (2주에 한 번쯤이면 돼요)","sub"),r,...l.slice(0,6).map(x=>{const a=el("article");a.append(el("p",x.d+" · "+x.v));return a})];
 }
 function basis(){
   const items=[["남과 비교하지 않아요","대학 신입생 연구에서, 온라인에서 남과 자주 비교하는 것은 내가 누구인지 흐릿한 느낌과 관련이 있었어요. 그래서 점수와 순위가 없어요.","https://pmc.ncbi.nlm.nih.gov/articles/PMC12292234"],
@@ -88,23 +97,26 @@ function start(foggy){
   n=0;ans=[];marks=[];step();
 }
 let marks=[];
-function next(q,a,why,extra,lately){marks.push(ans.length);if(extra)ans.push(extra);const x=why?{q,a,why}:{q,a};if(lately)x.lately=true;ans.push(x);n++;step()}
+// 이전으로 돌아가면 전에 고른 답을 표시해 준다
+let was=null;
+function goBack(){const at=marks.pop();was=ans[ans.length-1];ans.length=at;n--;step()}
+function next(q,a,why,extra,lately){was=null;marks.push(ans.length);if(extra)ans.push(extra);const x=why?{q,a,why}:{q,a};if(lately)x.lately=true;ans.push(x);n++;step()}
 function stuck(s){
   const no=why=>next(s.q,"모름",why);
   show(el("h2","괜찮아요."),el("p","가까운 게 있으면 누르고, 없으면 그냥 넘겨요.","sub"),
     two([btn("해본 적이 없어요",()=>tryIt(s)),btn("다 비슷해요",()=>no("다 비슷함")),btn("다 별로예요",()=>no("다 별로")),btn("말하기 어려워요",()=>words(s)),btn("생각해 본 적 없어요",()=>tryIt(s)),btn("지금은 하기 싫어요",()=>rest(s))]),
-    btn("그냥 다음",()=>next(s.q,"모름"),"main"),btn("질문으로 돌아가기",()=>step(),"text"));
+    btn("그냥 다음",()=>next(s.q,"모름"),"main"),btn("질문으로 돌아가기",()=>step(),"text"));through(()=>step());
 }
 function tryIt(s){
   const g=(Q.find(q=>q[0]===s.q)||[])[2],t=EASY[g]||some(TRY,1)[0];
   const done=a=>next(s.q,"모름","먼저 해봄",{q:"해보기: "+t,a});
-  show(el("p","답하지 않고 먼저 해봐도 돼요","sub"),el("h2",t),grid(["조금 더 해보고 싶어요","생각보다 괜찮아요","별로였어요","특별한 느낌은 없어요","아직 모르겠어요"].map(a=>btn(a,()=>done(a)))),btn("안 할래요",()=>next(s.q,"모름"),"text"));
+  show(el("p","답하지 않고 먼저 해봐도 돼요","sub"),el("h2",t),grid(["조금 더 해보고 싶어요","생각보다 괜찮아요","별로였어요","특별한 느낌은 없어요","아직 모르겠어요"].map(a=>btn(a,()=>done(a)))),btn("안 할래요",()=>next(s.q,"모름"),"text"),btn("돌아가기",()=>stuck(s),"text"));through(()=>stuck(s));
 }
 function words(s){
-  show(el("h2","이 중에 가까운 게 있나요?"),el("p",s.q,"sub"),grid(["편한 느낌","불편한 느낌","그냥 그래요","멍해요"].map(w=>btn(w,()=>next(s.q,"모름",w)))),btn("이것도 모르겠어요",()=>next(s.q,"모름"),"text"));
+  show(el("h2","이 질문을 보면 어떤 느낌이 들어요?"),el("p",s.q,"sub"),grid(["편한 느낌","불편한 느낌","그냥 그래요","멍해요"].map(w=>btn(w,()=>next(s.q,"모름",w)))),btn("이것도 모르겠어요",()=>next(s.q,"모름"),"text"),btn("돌아가기",()=>stuck(s),"text"));through(()=>stuck(s));
 }
 function rest(s){
-  show(el("h2","그럼 여기서 쉬어도 돼요."),el("p","지금까지 누른 것은 남겨 둘게요."),btn("여기서 멈추기",()=>{if(ans.length)keep();home()},"main"),btn("다음 질문 보기",()=>next(s.q,"모름","지금은 하기 싫음")));
+  show(el("h2","그럼 여기서 쉬어도 돼요."),el("p","지금까지 누른 것은 남겨 둘게요."),btn("여기서 멈추기",()=>{if(ans.length)keep();home()},"main"),btn("다음 질문 보기",()=>next(s.q,"모름","지금은 하기 싫음")));through(()=>stuck(s));
 }
 function step(text){
   const note=t=>{if(ans.length||t)saveDraft({kind:"q",steps,n,ans,marks,...(t?{text:t}:{})});else clearDraft()};
@@ -113,16 +125,16 @@ function step(text){
   const s=steps[n];if(s.t==="c"){const d=load();d.seen=[s.q,...(d.seen||[]).filter(x=>x!==s.q)];store(d)}
   const bar=el("div","","bar"),fill=el("i"),a=[bar,el("h2",s.q)];
   fill.style.width=(n+1)/steps.length*100+"%";bar.append(fill);bar.setAttribute("role","img");bar.setAttribute("aria-label",(n+1)+" / "+steps.length);
-  if(s.t==="c"){let lately=false;const t=btn("요즘만 그러면 먼저 여기 누르기",()=>{lately=!lately;t.setAttribute("aria-pressed",lately)},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>btn(o,()=>next(s.q,o,null,null,lately)))),t)}
+  if(s.t==="c"){let lately=false;const t=btn("요즘만 그래요",()=>{lately=!lately;t.setAttribute("aria-pressed",lately);t.textContent=lately?"요즘만 그래요 ✓ 이제 답을 골라요":"요즘만 그래요"},"text");t.setAttribute("aria-pressed","false");a.push(grid(s.o.map(o=>{const b=btn(o,()=>next(s.q,o,null,null,lately));if(was&&was.q===s.q)b.setAttribute("aria-pressed",was.a===o);return b})),t)}
   if(s.t==="n"){const sel=new Set(),bs=s.o.map(o=>{const b=btn(o,()=>{if(sel.has(o))sel.delete(o);else if(sel.size<2)sel.add(o);b.setAttribute("aria-pressed",sel.has(o))});b.setAttribute("aria-pressed","false");return b});a.push(grid(bs),btn("다음",()=>next(s.q,[...sel].join(", ")||"넘김"),"main"))}
   if(s.t==="w"){const t=el("textarea");if(typeof text==="string")t.value=text;t.oninput=()=>note(t.value.trim());t.setAttribute("aria-label",s.q);a.push(t,el("p","이름이나 연락처는 적지 마세요. 한 단어도 괜찮아요.","sub"),btn("다음",()=>{const v=t.value.trim();if(risky(v))return care(()=>next(s.q,v),()=>{ans.push({q:s.q,a:v});keep()});next(s.q,v||"넘김")},"main"),hardBtn())}
-  const r=el("div","","row");if(n)r.append(btn("이전",()=>{n--;ans.length=marks.pop();step()},"text"));a.push(grid([btn("모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);
+  const r=el("div","","row");if(n)r.append(btn("이전",goBack,"text"));a.push(grid([btn(s.o&&s.o.some(o=>o.includes("모르겠어"))?"고르기 어려워요":"모르겠어요",()=>stuck(s)),btn("넘기기",()=>next(s.q,"넘김"))]));r.append(btn("그만할래요",()=>ans.length?finish():home(),"text"));if(s.t==="c")r.append(btn("질문이 이상해요",()=>{const d=load();d.odd=[...new Set([...(d.odd||[]),s.q])];store(d);n++;step()},"text"));a.push(r);show(...a);if(n)through(goBack);
 }
 const hardBtn=()=>btn("지금 많이 힘들어요",()=>show(el("h2","지금 도움을 받아도 돼요."),el("p","이유를 설명하지 못해도 괜찮아요. '힘든데 말을 잘 못 하겠어요'라고만 해도 돼요."),crisis(),el("p","전화가 어려우면 가까운 사람에게 곁에 있어 달라고 해주세요. 적던 것은 남아 있어요."),btn("처음으로",home,"main")),"text");
 function crisis(){const p=el("p");[["109","자살예방상담전화 109"],["15770199","정신건강위기상담 1577-0199"],["119","급하면 119"]].forEach(([n,t])=>{const a=el("a",t,"call");a.href="tel:"+n;p.append(a)});return p}
 function care(go,save){show(el("h2","잠깐 멈춰도 될까요."),el("p","지금 죽고 싶거나 스스로를 해치고 싶은 마음이 있다면 전화해 주세요."),crisis(),el("p","가까운 사람에게 곁에 있어 달라고 해주세요."),...(save?[el("p","적은 것은 남겨 둘게요.","sub")]:[]),btn("여기서 멈출게요",()=>{if(save)save();home()},"main"),btn("지금은 안전해요. 이어갈게요",go))}
 function finish(){
-  show(el("h2","답하고 나니 지금은 어때요?"),btn("비슷하거나 조금 편해요",wrap,"main"),btn("더 멍하거나 불편해요",()=>{keep();show(el("h2","오늘은 여기서 멈춰요."),el("p","답은 남겨 두었어요. 곁에 있는 사람이나 상담 선생님에게 알려주세요."),btn("처음으로",home,"main"))}),btn("모르겠어요",wrap),btn("이번 답은 남기지 않고 끝내기",()=>{clearDraft();home()},"text"));
+  show(el("h2","답하고 나니 지금은 어때요?"),btn("비슷하거나 조금 편해요",wrap,"main"),btn("더 멍하거나 불편해요",()=>{keep();show(el("h2","오늘은 여기서 멈춰요."),el("p","답은 남겨 두었어요. 가까운 사람이나 상담해 주는 분에게 알려 주세요."),btn("처음으로",home,"main"))}),btn("모르겠어요",wrap),btn("이번 답은 남기지 않고 끝내기",()=>{clearDraft();home()},"text"));
 }
 function keep(){clearDraft();const d=load();d.log.unshift({...stamp(),d:new Date().toLocaleDateString("ko-KR"),ans,obs:[]});store(d)}
 function wrap(){
@@ -135,10 +147,12 @@ function experiment(){
   show(el("p","답하기 전에 먼저 해보기","sub"),el("h2",t),el("p","해본 뒤에 하나만 골라요. 안 해도 괜찮아요."),btn("또 해도 괜찮겠어요",()=>done("또 해도 괜찮음")),btn("나랑은 별로예요",()=>done("별로")),btn("모르겠어요",()=>done("모름")),btn("처음으로",home,"text"));
 }
 const GROUP=q=>(Q.find(x=>x[0]===q)||[])[2];
+// 저장하는 말은 예전 그대로 두고, 화면에는 존댓말로 보여 준다
+const SAY={"맞아":"맞아요","아닌 것 같아":"아닌 것 같아요","모르겠어":"모르겠어요"};
 function noticeParts(max){
   const d=load(),l=notices(d).slice(0,max);if(!l.length)return [];
   return [el("p","혹시 이런 면이 있을까요? (틀릴 수 있어요. 본인이 제일 잘 알아요)","sub"),...l.map(o=>{const a=el("article");a.append(el("p",o.see),el("p",o.from,"sub"));
-    ["맞아","아닌 것 같아","모르겠어"].forEach(m=>{const b=btn(m,()=>{const x=load();x.noted={...x.noted,[o.id]:m};store(x);[...a.querySelectorAll("button")].forEach(y=>y.setAttribute("aria-pressed",y===b))});b.setAttribute("aria-pressed",(d.noted||{})[o.id]===m);a.append(b)});return a})];
+    ["맞아","아닌 것 같아","모르겠어"].forEach(m=>{const b=btn(SAY[m],()=>{const x=load();x.noted={...x.noted,[o.id]:m};store(x);[...a.querySelectorAll("button")].forEach(y=>y.setAttribute("aria-pressed",y===b))});b.setAttribute("aria-pressed",(d.noted||{})[o.id]===m);a.append(b)});return a})];
 }
 const CTX=[["who",["혼자 있어요","누구와 있어요"]],["busy",["바쁘거나 시험 기간","평소 같아요"]]];
 function ctxParts(){
@@ -148,6 +162,7 @@ function ctxParts(){
 }
 function resultNow(){
   const last=load().log[0],got=last?last.ans.filter(x=>!none(x.a)):[];
+  const why=last?last.ans.filter(x=>x.a==="모름"&&x.why).map(x=>x.q+" → 모름 ("+x.why+")"):[];
   const more=el("details"),sum=el("summary","더 보기");more.append(sum,...noticeParts(2),...tallyParts(),
     btn("답 대신 작은 것 하나 해보기",experiment));
   // 이번 답에서 나온 문장을 먼저 보여 주고, 누른 답 목록은 접어 둔다.
@@ -155,8 +170,9 @@ function resultNow(){
   if(mine.length)more.prepend(...list("이번에 누른 답",got.filter(x=>!WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)));
   if(mine.length)more.prepend(sum);
   show(el("h2",mine.length?"이번에 알게 된 나":"오늘의 결과"),
-    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:
-      got.length?list("이번에 남긴 것",got.map(x=>x.q+" → "+x.a)):[el("p","이번에는 '모름'이나 넘긴 답만 있었어요. 지금은 묻는 말에 답하기 어려운 상태였다는 것까지가 결과예요. 잘못한 게 아니에요.")]),
+    ...(mine.length?[el("p","고른 답을 문장으로 옮겼어요. 나 설명서에 모아 두었어요.","sub"),...pairParts(load(),2,()=>resultNow()),...mine,...list("내가 적은 말",got.filter(x=>WRITE.includes(x.q)).map(x=>x.q+" → "+x.a)),btn("나 설명서 보기",()=>aboutScreen(),"main")]:
+      got.length?list("이번에 남긴 것",got.map(x=>x.q+" → "+x.a)):[el("p",last&&last.ans.every(x=>x.a==="넘김")?"이번에는 모두 넘겼어요. 그래도 괜찮아요.":"이번에는 고른 답이 없어서 문장도 없어요. 그래도 괜찮아요. 모르겠다고 누른 것도 남겨 두었어요.")]),
+    ...list("모르겠다고 한 것과 그때 고른 말",why),
     btn("다른 질문 더 하기",()=>start(false),mine.length?"":"main"),btn("처음으로",home),...ctxParts(),more);
 }
 function story(old){
@@ -171,11 +187,11 @@ function story(old){
 }
 function timeline(){
   const l=load().log.filter(s=>s.story);
-  show(el("h2","날짜를 따라 본 나"),...(l.length?l.map(s=>{const a=el("article");a.append(el("p",s.d,"sub"));s.ans.forEach(x=>a.append(el("p",x.q,"sub"),el("p",x.a)));return a}):[el("p","아직 남긴 것이 없어요.")]),btn("처음으로",home,"main"));
+  show(el("h2","날짜를 따라 본 나"),...(l.length?l.map(s=>{const a=el("article");a.append(el("p",s.d,"sub"));s.ans.forEach(x=>a.append(el("p",x.q,"sub"),el("p",x.a)));return a}):[el("p","아직 남긴 것이 없어요.")]),btn("처음으로",home,"main"));through(pastScreen);
 }
 function card(o){
   const a=el("article");a.append(el("p",o.see),el("p","근거: "+o.from,"sub"),...(o.alt?[el("p","다르게 보면: "+o.alt,"sub")]:[]),el("p",o.ask));
-  ["맞아","아닌 것 같아","모르겠어"].forEach(m=>{const b=btn(m,()=>{o.mark=m;load_.log.forEach(e=>{if(e.obs.includes(o))e.u=Date.now()});store(load_);[...a.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b))});b.setAttribute("aria-pressed",o.mark===m);a.append(b)});
+  ["맞아","아닌 것 같아","모르겠어"].forEach(m=>{const b=btn(SAY[m],()=>{o.mark=m;load_.log.forEach(e=>{if(e.obs.includes(o))e.u=Date.now()});store(load_);[...a.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b))});b.setAttribute("aria-pressed",o.mark===m);a.append(b)});
   const t=el("textarea");t.value=o.note||"";t.placeholder="사실은… (적고 싶으면)";t.setAttribute("aria-label","이 관찰에 덧붙일 말");t.style.minHeight="64px";t.style.marginTop="10px";
   t.onchange=()=>{o.note=t.value.trim();load_.log.forEach(e=>{if(e.obs.includes(o))e.u=Date.now()});store(load_);if(risky(o.note))care(pastScreen)};a.append(t);return a;
 }

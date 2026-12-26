@@ -54,11 +54,11 @@ function merge(a,b){
 // 하나씩 지우기와 되돌리기. 되돌릴 때는 새 이름표를 붙여서, 다른 기기의 "지움" 표시에 다시 지워지지 않게 한다.
 function items(d){
   const rounds=new Map();d.pics.forEach(x=>{const k=x.r||x.t;if(!rounds.has(k))rounds.set(k,[]);rounds.get(k).push(x)});
-  return [...d.log.map(e=>({kind:"log",at:e.at||0,day:e.d,list:[e],lines:e.ans.map(x=>x.q+" → "+x.a)})),
+  return [...d.log.map(e=>({kind:"log",at:e.at||0,day:e.d,list:[e],lines:e.ans.map(x=>x.q+" → "+x.a+(x.why?" ("+x.why+")":""))})),
     ...d.now.map(r=>({kind:"now",at:+new Date(r.t),list:[r],lines:["지금 보이는 것: "+r.v.join(", ")]})),
-    ...[...rounds.values()].map(l=>({kind:"pics",at:+new Date(l[0].t),list:l,lines:["그림: "+l.map(picWord).join(", ")]}))].sort((x,y)=>y.at-x.at);
+    ...[...rounds.values()].map(l=>({kind:"pics",at:+new Date(l[0].t),list:l,lines:["그림",...l.map(x=>"· "+picWord(x))]}))].sort((x,y)=>y.at-x.at);
 }
-const picWord=x=>typeof x.a==="number"?PICS[x.id][x.a][0]:PICS[x.id].map(y=>y[0]).join("/")+" "+({both:"둘 다",none:"둘 다 아니",unk:"모르겠어"})[x.a];
+const picWord=x=>typeof x.a==="number"?PICS[x.id][x.a][0]:PICS[x.id].map(y=>y[0]).join("/")+" "+({both:"둘 다",none:"둘 다 아니에요",unk:"모르겠어요"})[x.a];
 function removeItem(it){const d=load(),ks=new Set(it.list.map(goneKey[it.kind]));d[it.kind]=d[it.kind].filter(e=>!ks.has(goneKey[it.kind](e)));d.gone=[...d.gone,...ks];store(d)}
 function restoreItem(it){
   const d=load(),tick=t=>new Date(+new Date(t)+1).toISOString();
