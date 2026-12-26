@@ -203,7 +203,7 @@ await check('앱과 웹을 열쇠로 잇는다', async () => {
     kept = null; return say(r, 200, { ok: true }); });
   await page.evaluate(() => syncScreen());
   await click('열쇠 만들고 켜기');
-  await until('켜짐', async () => (await text()).includes('이어보기가 켜져 있어요'));
+  await until('켜짐', async () => (await text()).includes('앱과 웹 잇기가 켜져 있어요'));
   shot('11c-link');
   if (kept.blob.includes('문자')) throw new Error('잠그지 않고 보냈다');
   await page.evaluate(() => { const d = load(); d.log = [{ ...stamp(), d: '오늘', ans: [{ q: '연락할 때 더 편한 건?', a: '전화' }], obs: [] }, ...d.log]; store(d); });
