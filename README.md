@@ -63,9 +63,9 @@ pytest
 - 서버를 프록시(Fly, Render, Cloudflare 등) 뒤에 두면 `TRUST_PROXY=1`을 넣습니다. 안 넣으면 보관함 만들기 제한이 모두에게 한꺼번에 걸립니다. 프록시 없이 바로 열 때는 넣지 않습니다.
 - `CONTACT_EMAIL`에 문의 이메일을 넣습니다. 개인정보 처리방침에 표시됩니다. 방침은 코드 동작에 맞춰 쓴 것이고 법률 검토는 받지 않았습니다.
 - 백업은 `python -m server.backup`으로 합니다. 하루에 한 번 돌리고, 다른 곳에도 복사해 둡니다.
-- **Vercel에 올릴 때:** 저장소를 그대로 가져오면 `vercel.json`대로 `dist/`만 올라갑니다. 기록은 각자의 브라우저에 남고 앱과 웹 잇기는 꺼집니다. `src/`를 고치면 `python build.py`를 돌린 뒤 `dist/`도 함께 올립니다.
-- 앱과 웹 잇기까지 쓰려면 아래처럼 서버를 띄웁니다.
-- Fly.io에 올릴 때: `fly launch --no-deploy --copy-config` → `fly volumes create moreum_data --size 1 --region nrt` → `fly secrets set CONTACT_EMAIL=내이메일` → `fly deploy` → `fly scale count 1`. 실제로 올려 보지는 못했습니다.
+- **Vercel에 올릴 때:** 저장소를 그대로 가져오면 `vercel.json`대로 `dist/`만 올라갑니다. 기록은 각자의 브라우저에 남고, 앱과 웹 잇기를 켠 사람의 잠긴 기록만 커리큘럼 루틴 서버의 보관함에 저장됩니다. `src/`를 고치면 `python build.py`를 돌린 뒤 `dist/`도 함께 올립니다.
+- `server/`는 내 컴퓨터에서 시험할 때 씁니다. 공개한 사이트와 앱은 이 서버를 쓰지 않습니다. 따로 띄우려면 `src/sync.js`의 `VAULT` 주소도 바꿔야 합니다.
+- `server/`를 Fly.io에 올릴 때: `fly launch --no-deploy --copy-config` → `fly volumes create moreum_data --size 1 --region nrt` → `fly secrets set CONTACT_EMAIL=내이메일` → `fly deploy` → `fly scale count 1`. 실제로 올려 보지는 못했습니다.
 - 글꼴은 `dist/fonts`에 들어 있어 구글에 접속하지 않습니다. 바꿀 때만 `python build.py fonts`를 돌립니다.
 - 위험한 문장 감지(`src/risk.js`)는 정해 둔 표현을 찾는 것이라 놓칠 수 있습니다. 전문가의 확인이 필요합니다.
 - 질문이 이해되는지, 도움이 되는지는 아직 확인하지 못했습니다. 정신건강 전문가의 검토도 받지 않았습니다.
