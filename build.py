@@ -20,6 +20,7 @@ def build() -> Path:
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, "utf-8")
     privacy = (SRC / "privacy.html").read_text("utf-8").replace(STYLE, css)
+    privacy = re.sub(r'<script src="([\w.]+)"></script>', lambda m: "<script>\n" + (SRC / m[1]).read_text("utf-8") + "</script>", privacy)
     # 저장소가 비공개라 공개 저장소의 이슈를 문의처로 쓴다. 이메일이 정해지면 여기만 바꾼다.
     privacy = privacy.replace("<!--CONTACT-->", '<a href="https://github.com/s22600080/bbok-alarm/issues">GitHub 이슈</a>에 제목을 \'모름도 괜찮아 문의\'로 남겨 주세요. 누구나 볼 수 있는 곳이니 이름이나 건강 이야기 같은 개인적인 내용은 적지 말아 주세요.')
     (out.parent / "privacy.html").write_text(privacy, "utf-8")

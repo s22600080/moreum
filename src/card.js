@@ -1,7 +1,7 @@
 "use strict";
 // 나 설명서를 그림 한 장으로. 이 기기 안에서만 그리고, 저장 단추를 누르기 전에는 어디에도 남지 않는다.
 // [이름, 바탕, 글자, 제목과 줄, 흐린 글자]
-const PAPERS=[["한지","#fbf6ec","#2c2620","#7a4a2b","#6d6256"],["새벽","#e9e6f7","#262238","#54448a","#5d5778"],["숲","#e6efe4","#1f2a20","#2f6240","#516153"],["밤","#1e1b2b","#efecf6","#c4b5f2","#aaa4bd"]];
+const PAPERS=[["한지","#faf6ee","#1f1c18","#194d33","#665b4f"],["새벽","#f8e4d8","#1f1c18","#80351c","#665b4f"],["숲","#b9f0c8","#194d33","#194d33","#365c43"],["밤","#141219","#f4f1ea","#b9f0c8","#c4bbae"]];
 const HARD="속상하거나 힘들 때";
 
 // 한국어는 낱말에서 줄을 바꾸고, 한 낱말이 너무 길 때만 글자에서 바꾼다.
@@ -28,6 +28,9 @@ async function drawCard(parts,paper){
   const d=new Date();y+=10;add(d.getFullYear()+"년 "+(d.getMonth()+1)+"월의 나 · 모름도 괜찮아",'small',sub,0,44);
   c.width=W;c.height=Math.max(W,Math.round(y+P-60));
   x.fillStyle=bg;x.fillRect(0,0,W,c.height);x.textBaseline="alphabetic";
+  x.strokeStyle=ink;x.lineWidth=4;x.strokeRect(32,32,W-64,c.height-64);
+  x.strokeStyle=acc;x.lineWidth=3;x.beginPath();x.moveTo(70,32);x.lineTo(70,c.height-32);x.stroke();
+  for(let at=72;at<c.height-60;at+=48){x.fillStyle=ink;x.beginPath();x.arc(50,at,5,0,Math.PI*2);x.fill();}
   x.strokeStyle=acc;x.globalAlpha=.35;x.lineWidth=3;for(const r of rules){x.beginPath();x.moveTo(P,r);x.lineTo(W-P,r);x.stroke()}x.globalAlpha=1;
   for(const [t,f,col,at] of put){x.font=f;x.fillStyle=col;x.fillText(t,P,at)}
   return c;

@@ -429,9 +429,9 @@ def test_stationery_reduced_motion_and_explicit_theme(device):
     p = device(color_scheme="dark", reduced_motion="reduce")
     assert p.locator("#view").evaluate("e => getComputedStyle(e).animationName") == "none"
     p.evaluate("document.documentElement.dataset.theme = 'light'")
-    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#faf7f2"
+    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#faf6ee"
     p.evaluate("document.documentElement.dataset.theme = 'dark'")
-    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#1c1e1a"
+    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#141219"
 
 
 def test_stationery_offline_assets_and_privacy(device):
@@ -449,3 +449,72 @@ def test_stationery_offline_assets_and_privacy(device):
     assert p.locator("article").count() == 7
     assert p.get_by_role("link", name="돌아가기").is_visible()
     assert p.evaluate("document.documentElement.scrollWidth") == 375
+
+
+def test_craft_manual_theme_survives_reload(device):
+    p = device(color_scheme="dark")
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(20, 18, 25)"
+    p.locator(".theme-control").click()  # system -> light
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 246, 238)"
+    p.reload()
+    assert p.locator(".theme-control").inner_text() == "화면: 밝게"
+    p.locator(".theme-control").click()  # light -> dark
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(20, 18, 25)"
+    p.locator(".theme-control").click()  # dark -> system
+    p.emulate_media(color_scheme="light")
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 246, 238)"
+
+
+def test_craft_native_theme_event_respects_manual_choice(device):
+    p = device()
+    p.evaluate("window.MoreumApp={dark:()=>true};dispatchEvent(new Event('moreum:theme'))")
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(20, 18, 25)"
+    p.locator(".theme-control").click()
+    p.evaluate("dispatchEvent(new Event('moreum:theme'))")
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(250, 246, 238)"
+
+
+@pytest.mark.parametrize("width", [320, 375, 412, 768])
+def test_craft_large_text_does_not_overflow(device, width):
+    p = device(color_scheme="dark")
+    p.set_viewport_size({"width": width, "height": 1000})
+    # Browser approximation of WebSettings.textZoom(150): enlarge text, not
+    # the viewport or every box (CSS zoom would test a different behaviour).
+    def enlarge():
+        p.evaluate("""() => {
+          const nodes = [...document.querySelectorAll('h1,h2,h3,p,small,strong,span,button,summary,textarea,a')];
+          const sizes = nodes.map(e => parseFloat(getComputedStyle(e).fontSize));
+          nodes.forEach((e,i) => e.style.fontSize = sizes[i]*1.5+'px');
+        }""")
+
+    enlarge()
+    assert p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1
+    p.locator("summary", has_text="다른 방법").click()
+    assert p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1
+    p.locator(".tile", has_text="몇 줄 적기").click()
+    enlarge()
+    assert p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1
+
+
+def test_craft_stamp_contrast_and_edges(device):
+    p = device()
+    assert p.locator(".hero").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(185, 240, 200)"
+    assert p.locator(".hero").evaluate("e => getComputedStyle(e).color") == "rgb(25, 77, 51)"
+    assert p.locator(".hero").evaluate("e => getComputedStyle(e).borderTopWidth") == "2px"
+    assert p.locator(".hero").evaluate("e => getComputedStyle(e).boxShadow") == "rgb(31, 28, 24) 3px 3px 0px 0px"
+    assert p.locator(".action-index[aria-hidden=true]").count() == 2
+
+
+def test_craft_card_papers_and_png_download(device, tmp_path):
+    p = device()
+    seed(p, [("연락할 때 더 편한 건?", "문자"), ("집중이 잘 되는 곳은?", "조용한 곳"), ("속상할 때 더 가까운 쪽은?", "혼자 있고 싶어요")])
+    p.evaluate("cardScreen()")
+    for paper in ["한지", "새벽", "숲", "밤"]:
+        tap(p, paper)
+        p.wait_for_function("document.querySelector('img.card').naturalWidth === 1080")
+        assert p.locator(".papers button[aria-pressed=true]").inner_text() == paper
+    with p.expect_download() as download:
+        tap(p, "그림으로 저장하기")
+    file = tmp_path / "card.png"
+    download.value.save_as(file)
+    assert file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

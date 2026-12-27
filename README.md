@@ -27,6 +27,7 @@ uvicorn server.main:app --no-access-log
 | `src/review.js` | 모아 보기, 눈에 띄는 점, 꺼내기 |
 | `src/sync.js` | 앱과 웹 잇기, 기록 잠그기. 보관함은 curriculum-routine-v3의 `backend/vault.py` |
 | `src/app.js` | 화면 흐름 |
+| `src/style.css`, `src/theme.js` | 종이·잉크 디자인과 기기/밝게/어둡게 테마 |
 | `server/main.py`, `server/db.py` | FastAPI와 SQLite. 잠긴 기록 보관 |
 | `server/backup.py` | 켜 둔 채로 DB 백업 |
 | `build.py` | `src`를 파일 하나(`dist/index.html`)로 합치기 |
@@ -56,6 +57,22 @@ uvicorn server.main:app --no-access-log
 ```
 pip install -r requirements-dev.txt && playwright install chromium
 pytest
+```
+
+## Craft v2 화면과 검증
+
+따뜻한 아이보리 종이(`#faf6ee`), 에스프레소 잉크(`#1f1c18`), 세이지 도장(`#b9f0c8`), 테라코타 표시를 씁니다. 질문·기록·백업·설정·개인정보 페이지와 저장하는 나 설명서 카드가 같은 디자인을 따릅니다. 아래의 “화면” 단추로 기기 설정/밝게/어둡게를 바꿀 수 있고, 선택은 이 기기에만 남습니다. 글꼴과 삽화는 계속 오프라인으로 동작합니다.
+
+Android의 큰 글자는 기존 `WebSettings.setTextZoom(fontScale * 100)`을 그대로 따릅니다. 어두운 배경은 기기 E2E가 요구하는 `rgb(20, 18, 25)`(`#141219`)와 네이티브 창의 색을 일치시켰습니다. 출시 앱의 첫 화면은 `android/test/release-screen.sh`가 새 UIAutomator 트리를 최대 12번 읽고, 압축/전체 트리를 번갈아 검사합니다. 창 덤프는 실패 진단용이며, 앱 이름과 실제 첫 화면 문구가 없는 트리는 통과시키지 않습니다.
+
+PR의 `checks`는 전체 pytest, JavaScript 문법 검사, Python 기본 정확성 린트, 셸 문법, 정적 빌드 동기화를 확인합니다. `android`는 출시 빌드·Android Lint와 API 34/36 기기 시험을 수행하며 PR에서는 배포용 `app-build` 가지를 덮어쓰지 않습니다. 서비스 워커와 Windows 전용 패키징은 현재 저장소에 없습니다.
+
+```sh
+python -m ruff check --isolated --select E4,E7,E9,F .
+for file in src/*.js android/test/*.mjs; do node --check "$file" || exit; done
+bash -n android/test/*.sh android/sign.sh
+python -m pytest -q
+python build.py app
 ```
 
 ## 공개하기 전에
