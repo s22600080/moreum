@@ -404,3 +404,48 @@ def test_skip_odd_question_then_back(device):
     p.wait_for_timeout(400)
     assert p.locator("h2").inner_text() == first
     assert not errors
+
+
+@pytest.mark.parametrize("width", [320, 375, 768, 1280])
+def test_stationery_layout_and_touch_targets(device, width):
+    p = device()
+    p.set_viewport_size({"width": width, "height": 900})
+    assert p.locator("#view.home .welcome h2").inner_text() == "몰라도 괜찮아요."
+    assert p.locator(".stationery[aria-hidden=true][focusable=false]").count() == 1
+    assert p.evaluate("document.documentElement.scrollWidth") == width
+    targets = p.locator("#view button:visible").evaluate_all("bs => bs.map(b => b.getBoundingClientRect().height)")
+    assert min(targets) >= 44
+    p.locator("summary", has_text="다른 방법").click()
+    assert p.evaluate("document.documentElement.scrollWidth") == width
+    p.locator(".tile", has_text="몇 줄 적기").click()
+    assert p.locator("#view.home").count() == 0
+    assert p.locator("textarea").count() == 3
+    assert p.evaluate("document.documentElement.scrollWidth") == width
+    tap(p, "처음으로")
+    assert p.locator("#view.home").count() == 1
+
+
+def test_stationery_reduced_motion_and_explicit_theme(device):
+    p = device(color_scheme="dark", reduced_motion="reduce")
+    assert p.locator("#view").evaluate("e => getComputedStyle(e).animationName") == "none"
+    p.evaluate("document.documentElement.dataset.theme = 'light'")
+    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#faf7f2"
+    p.evaluate("document.documentElement.dataset.theme = 'dark'")
+    assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#1c1e1a"
+
+
+def test_stationery_offline_assets_and_privacy(device):
+    p = device(build().as_uri())
+    requests = []
+    p.on("request", lambda request: requests.append(request.url))
+    p.reload()
+    p.wait_for_selector("#view.home")
+    p.evaluate("document.fonts.ready")
+    assert not [url for url in requests if url.startswith(("https:", "http:"))]
+    assert p.locator(".brand-mark[aria-hidden=true][focusable=false]").count() == 1
+    p.goto(build().with_name("privacy.html").as_uri())
+    p.wait_for_selector(".privacy-page")
+    assert p.locator('link[href="fonts/fonts.css"]').count() == 1
+    assert p.locator("article").count() == 7
+    assert p.get_by_role("link", name="돌아가기").is_visible()
+    assert p.evaluate("document.documentElement.scrollWidth") == 375

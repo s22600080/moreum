@@ -11,7 +11,7 @@ let atHome=true;
 // 뒤로 가기를 누르면 갈 곳. 화면을 그릴 때마다 처음 화면으로 돌아가고, 필요한 화면만 through로 바꾼다.
 let backTo=null;
 const through=f=>{backTo=f};
-function show(...a){backTo=home;if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;shownAt=performance.now();view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
+function show(...a){backTo=home;if(atHome)try{if(!window.history.state?.moreum)window.history.pushState({moreum:1},"")}catch(e){}atHome=false;shownAt=performance.now();view.className="";view.replaceChildren(...a);const h=view.querySelector("h2");if(h&&shown){h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)}shown=true}
 let shown=false;
 const some=(a,k)=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).slice(0,k).map(x=>x[1]);
 function now(old){
@@ -53,14 +53,26 @@ function picEnd(got){
     ...(again.length?[el("p","전에도 눈이 간 것","sub"),...again.map(([w,k,o])=>{const a=el("article");a.append(el("p",w+" · 지금까지 "+k+"번"+(o?" (다른 쪽은 "+o+"번)":"")));return a}),el("p","누른 횟수예요. 성격을 뜻하지는 않아요.","sub")]:[el("p","몇 번 더 하면 자주 눈이 가는 그림이 보여요.","sub")]),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
 }
 function tile(t,d,f){const b=btn("",f,"tile");b.append(el("strong",t),el("span",d));return b}
+// Decorative SVGs are local, non-focusable, and never carry user content.
+function uiIcon(name){
+  const paths={book:'<path d="M4 5.5C8 4 11 5 12 6c1-1 4-2 8-.5V19c-4-1.5-7-.5-8 .5-1-1-4-2-8-.5Z"/><path d="M12 6v13.5"/>',leaf:'<path d="M19 4c-9-1-15 3-14 9 1 5 8 7 12 2 2-3 2-7 2-11Z"/><path d="M5 21 15 9M8 17v-5m3 2h5"/>',picture:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="8" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',history:'<path d="M5 7a8 8 0 1 1-1 8M3 3v5h5m4-1v5l3 2"/>'};
+  const box=el("div");box.innerHTML='<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+paths[name]+'</svg>';return box.firstChild;
+}
+function stationery(){
+  const box=el("div");box.innerHTML='<svg class="stationery" viewBox="0 0 150 160" fill="none" aria-hidden="true" focusable="false"><ellipse cx="76" cy="145" rx="52" ry="4" fill="currentColor" opacity=".07"/><g transform="rotate(-8 70 82)"><rect x="24" y="26" width="91" height="115" rx="4" fill="var(--wash)" stroke="var(--line)"/><rect x="30" y="21" width="87" height="114" rx="3" fill="var(--paper)" stroke="var(--line)"/><path d="M44 22v112" stroke="var(--terra)" opacity=".35"/><path d="M55 56h47M55 70h40M55 84h47M55 98h29" stroke="var(--line)"/><path d="M86 21v22l7-5 7 5V21" fill="var(--terra)" opacity=".8"/><path d="m38 26-4-3m4 19-4-3m4 19-4-3m4 19-4-3m4 19-4-3m4 19-4-3" stroke="currentColor" stroke-linecap="round" opacity=".4"/></g><path d="M109 132c-3-20 5-44 23-64m-17 42c-14 0-20-9-17-17 10 1 17 7 17 17Zm7-16c-2-13 3-21 13-22 1 10-4 19-13 22Zm-13 29c-13 1-20-5-20-13 9-2 17 3 20 13Z" fill="var(--soft)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="128" cy="40" r="3" fill="var(--terra)" opacity=".65"/><path d="M14 61h6m-3-3v6" stroke="var(--terra)" stroke-linecap="round"/></svg>';return box.firstChild;
+}
 function home(){
   const d=load(),k=aboutCount(d),more=el("details"),g=el("div","","tiles");
   g.append(tile("질문에 답하기","여러 가지 17개",()=>start(false)),tile("멍할 때","지금 몸과 주변만",()=>start(true)),tile("지금 보이는 것","몸과 주변 누르기",()=>now()),tile("해보기","작은 것 하나",experiment),tile("몇 줄 적기","기억, 지금, 곧 할 일",()=>story()));
   more.append(el("summary","다른 방법"),g,btn("만든 이유",basis,"text"));
-  const go=btn("",startAbout,"main hero");go.append(el("strong",k?"질문 "+ABOUT_N+"개 더 하기":"나 알아보기"),el("span",k?"빈칸부터 채워요":"고르기만 하는 질문 "+ABOUT_N+"개. 2분쯤 걸려요"));
-  const pics=btn("",()=>pictures(),"big");pics.append(el("strong","그림 보고 누르기"),el("span","질문도 싫은 날에"));
-  show(el("h2","몰라도 괜찮아요."),el("p","고르다 보면 나에 대한 문장이 하나씩 생겨요.","sub"),...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big")]:[]),go,(()=>{const b=btn("",startLikes,"big");b.append(el("strong","내가 뭘 좋아하는지 찾기"),el("span","질문 "+LIKE_N+"개. 바로 해 볼 것도 하나 나와요"));return b})(),pics,btn("지난 기록",pastScreen),more,btn("병원에 가 볼 때인가요?",helpCheck,"text"));
-  atHome=true;
+  const welcome=el("div","","welcome"),copy=el("div","","welcome-copy");
+  copy.append(el("p","나를 알아가는 작은 기록","eyebrow"),el("h2","몰라도 괜찮아요."),el("p","고르다 보면 나에 대한 문장이 하나씩 생겨요.","sub"));welcome.append(copy,stationery());
+  const go=btn("",startAbout,"main hero"),arrow=uiIcon("arrow");arrow.setAttribute("class","action-arrow");go.append(uiIcon("book"),el("strong",k?"질문 "+ABOUT_N+"개 더 하기":"나 알아보기"),el("span",k?"빈칸부터 채워요":"고르기만 하는 질문 "+ABOUT_N+"개. 2분쯤 걸려요"),arrow);
+  const pics=btn("",()=>pictures(),"big");pics.append(uiIcon("picture"),el("strong","그림 보고 누르기"),el("span","질문도 싫은 날에"));
+  const liked=btn("",startLikes,"big");liked.append(uiIcon("leaf"),el("strong","내가 뭘 좋아하는지 찾기"),el("span","질문 "+LIKE_N+"개. 바로 해 볼 것도 하나 나와요"));
+  const records=btn("지난 기록",pastScreen,"home-records");records.append(uiIcon("history"));
+  show(welcome,...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big home-saved")]:[]),go,liked,pics,records,more,btn("병원에 가 볼 때인가요?",helpCheck,"text home-help"));
+  view.className="home";atHome=true;
 }
 function helpCheck(){
   const sel=new Set(),bs=SIGNS.map(x=>{const b=btn(x,()=>{sel.has(x)?sel.delete(x):sel.add(x);b.setAttribute("aria-pressed",sel.has(x))});b.setAttribute("aria-pressed","false");return b});
