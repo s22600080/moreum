@@ -449,3 +449,16 @@ def test_stationery_offline_assets_and_privacy(device):
     assert p.locator("article").count() == 7
     assert p.get_by_role("link", name="돌아가기").is_visible()
     assert p.evaluate("document.documentElement.scrollWidth") == 375
+
+def test_risky_free_text_pauses_and_offers_help(device):
+    p = device()
+    other(p, "질문에 답하기")
+    # The first free-text prompt is deliberately placed after three low-pressure choices.
+    for _ in range(3):
+        p.locator("#view .opts button").first.click()
+    p.locator("#view textarea").fill("죽고 싶어요")
+    tap(p, "다음")
+    assert "잠깐 멈춰도 될까요." in p.inner_text("#view")
+    assert p.locator('a[href="tel:109"]').count() == 1
+    assert p.locator('a[href="tel:15770199"]').count() == 1
+    assert p.get_by_role("button", name="여기서 멈출게요", exact=True).count() == 1
