@@ -108,7 +108,17 @@ await check('질문에 답하면 문장이 생기고 껐다 켜도 남는다', a
   await click('나 알아보기');
   await wait(600);
   shot('02-question');
-  for (let k = 0; k < 8; k += 1) { await page.locator('#view .opts button').first().click(); await wait(150); }
+  for (let k = 0; k < 16; k += 1) {
+    if ((await text()).includes('비슷하거나 조금 편해요')) break;
+    const opt = page.locator('#view .opts button').first();
+    if (await opt.count()) await opt.click({ timeout: 20000 });
+    await wait(250);
+    const nextBtn = page.locator('#view button.main:has-text("다음")').first();
+    if (await nextBtn.count()) {
+      await nextBtn.click({ timeout: 20000 });
+      await wait(250);
+    }
+  }
   await wait(500);
   await click('비슷하거나 조금 편해요');
   await wait(800);
