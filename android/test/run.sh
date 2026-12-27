@@ -9,8 +9,8 @@ for p in com.android.vending com.google.android.googlequicksearchbox com.google.
 for i in $(seq 1 36); do sleep 5; l=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "${l:-9}" -lt 3 ] && break; done; echo "load $l"
 adb install -r "$APKS"/debug.apk || exit 1
 node android/test/device.mjs "$OUT"; r=$?
-adb logcat -d > "$OUT/logcat.txt"
-adb uninstall app.moreum.note >/dev/null
+timeout 30s adb logcat -d > "$OUT/logcat.txt" || true
+timeout 30s adb uninstall app.moreum.note >/dev/null || true
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 keytool -genkeypair -keystore /tmp/t.jks -storepass android -alias t -keyalg RSA -validity 10 -dname CN=test 2>/dev/null
 "$BT/zipalign" -f 4 "$APKS/release-unsigned.apk" /tmp/r.apk && "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android /tmp/r.apk
