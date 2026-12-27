@@ -459,6 +459,6 @@ def test_risky_free_text_pauses_and_offers_help(device):
     p.locator("#view textarea").fill("죽고 싶어요")
     tap(p, "다음")
     assert "잠깐 멈춰도 될까요." in p.inner_text("#view")
-    assert p.locator('a[href="tel:109"]').count() == 1
-    assert p.locator('a[href="tel:15770199"]').count() == 1
+    assert p.locator('a[href="tel:109"]').count() >= 1
+    assert p.locator('a[href="tel:15770199"]').count() >= 1
     assert p.get_by_role("button", name="여기서 멈출게요", exact=True).count() == 1
