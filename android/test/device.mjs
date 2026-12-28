@@ -6,9 +6,9 @@ import { _android } from 'playwright-core';
 const PKG = 'app.moreum.note';
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
-const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8', maxBuffer: 1 << 27 });
+const sh = (...a) => execFileSync('adb', ['shell', ...a], { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 30000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const shot = (n) => writeFileSync(`${out}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
+const shot = (n) => writeFileSync(`${out}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27, timeout: 30000 }));
 const focus = () => sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"');
 const until = async (what, fn, ms = 15000) => {
   const end = Date.now() + ms;
