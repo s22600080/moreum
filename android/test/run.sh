@@ -2,7 +2,9 @@
 # 켜져 있는 에뮬레이터에서: ① 시험용 앱으로 전체 확인 ② 실제로 올릴 앱(코드 줄인 것)이 켜지는지 확인
 set -u
 OUT=$1; APKS=$2; mkdir -p "$OUT"
-adb root; adb wait-for-device; sleep 3 # 앱 밖에서 알림 시각을 흉내 내려면 필요하다
+timeout 30s adb root || true
+timeout 120s adb wait-for-device || { echo "에뮬레이터가 120초 안에 준비되지 않았어요"; exit 1; }
+sleep 3 # 앱 밖에서 알림 시각을 흉내 내려면 필요하다
 # 막 켜진 가상 기기는 구글 앱 갱신으로 바빠서 화면이 멈춘다. 필요 없는 것을 끄고 잠잠해질 때까지 기다린다.
 adb shell settings put global hide_error_dialogs 1
 for p in com.android.vending com.google.android.googlequicksearchbox com.google.android.youtube com.google.android.apps.photos; do adb shell pm disable-user --user 0 $p >/dev/null 2>&1; done
