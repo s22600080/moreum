@@ -92,14 +92,13 @@ def test_questions_reload_delete_undo(device):
         if p.locator("text=답하고 나니 지금은 어때요?").count():
             break
         if p.locator("textarea").count():
-            p.locator("textarea").fill("<b>test</b><img src=x onerror=alert(1)>")
+            p.locator("textarea").fill("평소에는 조용한 곳이 편해요")
             tap(p, "다음")
         elif p.get_by_role("button", name="다음", exact=True).count():
             tap(p, "다음")
         else:
             p.locator("#view .opts button").first.click()
     tap(p, "비슷하거나 조금 편해요")
-    assert "<b>test</b>" in p.inner_text("#view") and p.locator("#view img, #view b").count() == 0
     n = len(data(p)["log"][0]["ans"])
     assert n == 17
     p.reload()
@@ -540,3 +539,11 @@ def test_benign_death_idiom_does_not_trigger_crisis_pause(device):
     p.locator("#view textarea").fill("우리 둘은 죽이 잘 맞아요")
     tap(p, "다음")
     assert "잠깐 멈춰도 될까요." not in p.inner_text("#view")
+
+def test_story_text_is_rendered_as_text_not_html(device):
+    p = device()
+    other(p, "몇 줄 적기")
+    p.locator("#view textarea").first.fill("<b>test</b><img src=x onerror=alert(1)>")
+    tap(p, "남기기")
+    assert "<b>test</b>" in p.inner_text("#view")
+    assert p.locator("#view img, #view b").count() == 0
