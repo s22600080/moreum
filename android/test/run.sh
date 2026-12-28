@@ -9,19 +9,18 @@ for p in com.android.vending com.google.android.googlequicksearchbox com.google.
 for i in $(seq 1 36); do sleep 5; l=$(adb shell cat /proc/loadavg | cut -d. -f1); [ "${l:-9}" -lt 3 ] && break; done; echo "load $l"
 adb install -r "$APKS"/debug.apk || exit 1
 node android/test/device.mjs "$OUT"; r=$?
-adb logcat -d > "$OUT/logcat.txt"
-adb uninstall app.moreum.note >/dev/null
+timeout 30s adb logcat -d > "$OUT/logcat.txt" || true
+timeout 30s adb uninstall app.moreum.note >/dev/null || true
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 keytool -genkeypair -keystore /tmp/t.jks -storepass android -alias t -keyalg RSA -validity 10 -dname CN=test 2>/dev/null
 "$BT/zipalign" -f 4 "$APKS/release-unsigned.apk" /tmp/r.apk && "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android /tmp/r.apk
 adb logcat -c; adb install /tmp/r.apk || exit 1
 adb shell am start -W -n app.moreum.note/.MainActivity | tee "$OUT/release-start.txt"
-sleep 6
-adb shell uiautomator dump /sdcard/u.xml >/dev/null; sleep 2 # 처음 읽을 때 화면 낭독용 정보가 켜진다
+sleep 3
+bash android/test/release-screen.sh "$OUT"; screen=$?
 adb exec-out screencap -p > "$OUT/19-release.png"
-adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml > "$OUT/release-ui.xml"
 adb logcat -d -b crash > "$OUT/release-crash.txt"
 say() { echo "$1" | tee -a "$OUT/report.txt"; }
-if grep -q "몰라도 괜찮아요" "$OUT/release-ui.xml"; then say "통과  올릴 앱이 켜진다"; else say "실패  올릴 앱의 첫 화면"; r=1; fi
+if [ "$screen" -eq 0 ]; then say "통과  올릴 앱이 켜진다"; else say "실패  올릴 앱의 첫 화면"; r=1; fi
 if grep -q "app.moreum.note" "$OUT/release-crash.txt"; then say "실패  올릴 앱이 꺼졌다"; r=1; fi
 exit $r

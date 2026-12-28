@@ -1,3 +1,9 @@
 <resources>
-    <color name="bg">#F4F1EC</color><color name="paper">#FFFDFA</color><color name="ink">#27242F</color><color name="sub">#6B6675</color><color name="acc">#5B4B8A</color><color name="soft">#ECE7F6</color><color name="icon">#5B4B8A</color>
+    <color name="bg">#FAF6EE</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="ink">#1F1C18</color>
+    <color name="sub">#665B4F</color>
+    <color name="acc">#194D33</color>
+    <color name="soft">#F3EDE0</color>
+    <color name="icon">#194D33</color>
 </resources>

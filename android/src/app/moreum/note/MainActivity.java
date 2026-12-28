@@ -254,6 +254,9 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         textSize(c);
+        root.setBackgroundColor(getColor(R.color.bg));
+        if (web != null) web.setBackgroundColor(getColor(R.color.bg));
+        tell("moreum:theme");
     }
 
     @Override

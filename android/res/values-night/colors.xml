@@ -1,3 +1,8 @@
 <resources>
-    <color name="bg">#141219</color><color name="paper">#1E1B26</color><color name="ink">#ECE9F2</color><color name="sub">#A49FB3</color><color name="acc">#B9A9EE</color><color name="soft">#2A2539</color>
+    <color name="bg">#141219</color>
+    <color name="paper">#211E25</color>
+    <color name="ink">#F4F1EA</color>
+    <color name="sub">#C4BBAE</color>
+    <color name="acc">#B9F0C8</color>
+    <color name="soft">#302C33</color>
 </resources>

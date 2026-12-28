@@ -51,7 +51,24 @@ sh('settings put global window_animation_scale 0; settings put global transition
 sh('settings put secure anr_show_background 0; settings put global hide_error_dialogs 1; am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null');
 sh('cmd connectivity airplane-mode enable');
 sh(`logcat -c; am force-stop ${PKG}; am start -W -n ${PKG}/.MainActivity`);
-const attach = async () => (await device.webView({ pkg: PKG }, { timeout: 60000 })).page();
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, rej) => setTimeout(() => rej(new Error(`시간 초과: ${label}`)), ms)),
+]);
+const attach = async () => {
+  let lastErr;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const wv = await device.webView({ pkg: PKG }, { timeout: 25000 });
+      return await withTimeout(wv.page(), 25000, 'WebView page attach');
+    } catch (e) {
+      lastErr = e;
+      sh(`am start -W -n ${PKG}/.MainActivity >/dev/null 2>&1; true`);
+      await wait(1500);
+    }
+  }
+  throw lastErr;
+};
 let page = await attach();
 const errors = [];
 const listen = () => page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
@@ -74,7 +91,7 @@ await check('비행기 모드에서 첫 화면', async () => {
   shot('01-home');
   return `WebView ${(await page.evaluate(() => navigator.userAgent)).match(/Chrome\/(\d+)/)[1]}`;
 });
-const click = (t) => page.locator(`button:has-text("${t}")`).first().click();
+const click = (t) => page.locator(`button:has-text("${t}")`).first().click({ timeout: 20000 });
 const mine = () => /mCurrentFocus.*app\.moreum\.note/.test(focus());
 
 await check('뒤로 가기: 처음 화면으로 온 다음 앱을 나간다', async () => {
@@ -91,7 +108,17 @@ await check('질문에 답하면 문장이 생기고 껐다 켜도 남는다', a
   await click('나 알아보기');
   await wait(600);
   shot('02-question');
-  for (let k = 0; k < 8; k += 1) { await page.locator('#view .opts button').first().click(); await wait(150); }
+  for (let k = 0; k < 16; k += 1) {
+    if ((await text()).includes('비슷하거나 조금 편해요')) break;
+    const opt = page.locator('#view .opts button').first();
+    if (await opt.count()) await opt.click({ timeout: 20000 });
+    await wait(250);
+    const nextBtn = page.locator('#view button.main:has-text("다음")').first();
+    if (await nextBtn.count()) {
+      await nextBtn.click({ timeout: 20000 });
+      await wait(250);
+    }
+  }
   await wait(500);
   await click('비슷하거나 조금 편해요');
   await wait(800);
