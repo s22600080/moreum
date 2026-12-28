@@ -531,3 +531,13 @@ def test_risky_free_text_pauses_and_offers_help(device):
     assert p.locator('a[href="tel:109"]').count() >= 1
     assert p.locator('a[href="tel:15770199"]').count() >= 1
     assert p.get_by_role("button", name="여기서 멈출게요", exact=True).count() == 1
+
+def test_benign_death_idiom_does_not_trigger_crisis_pause(device):
+    p = device()
+    other(p, "질문에 답하기")
+    for _ in range(3):
+        p.locator("#view .opts button").first.click()
+    p.locator("#view textarea").fill("우리 둘은 죽이 잘 맞아요")
+    tap(p, "다음")
+    assert "잠깐 멈춰도 될까요." not in p.inner_text("#view")
+    assert p.locator('a[href="tel:109"]').count() == 0
