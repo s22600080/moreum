@@ -285,7 +285,12 @@ await check('자바스크립트 오류가 없다', () => {
 await check('앱이 멈추거나 꺼지지 않았다', () => {
   const log = sh('logcat -d -b crash,main,system');
   const m = log.match(/(FATAL EXCEPTION[^\n]*\n[^\n]*app\.moreum\.note[^\n]*\n[^\n]*|ANR in app\.moreum\.note[^\n]*)/);
-  if (m) throw new Error(m[0]);
+  if (m) {
+    writeFileSync(`${out}/anr-logcat.txt`, log.slice(Math.max(0, log.indexOf(m[0]) - 12000), log.indexOf(m[0]) + 3000));
+    try { writeFileSync(`${out}/last-anr.txt`, sh('dumpsys activity lastanr')); } catch (e) { writeFileSync(`${out}/last-anr.txt`, String(e)); }
+    try { writeFileSync(`${out}/processes.txt`, sh('dumpsys activity processes')); } catch (e) { writeFileSync(`${out}/processes.txt`, String(e)); }
+    throw new Error(m[0]);
+  }
 });
 
 sh('cmd connectivity airplane-mode disable');
