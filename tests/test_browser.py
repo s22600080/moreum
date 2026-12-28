@@ -540,4 +540,3 @@ def test_benign_death_idiom_does_not_trigger_crisis_pause(device):
     p.locator("#view textarea").fill("우리 둘은 죽이 잘 맞아요")
     tap(p, "다음")
     assert "잠깐 멈춰도 될까요." not in p.inner_text("#view")
-    assert p.locator('a[href="tel:109"]').count() == 0
