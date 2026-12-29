@@ -611,6 +611,7 @@ def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme
     assert p.locator("#view.home .welcome h2").inner_text() == "몰라도 괜찮아요."
     other(p, "질문에 답하기")
     first_question = p.locator("#view h2").inner_text()
+    expected_revised_answer = None
 
     if mode == 0:  # 빠른 사용자 / 명확한 선택
         p.locator("#view .opts button").first.click()
@@ -631,7 +632,7 @@ def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme
         choices.nth(0).click()
         tap(p, "이전")
         p.get_by_role("button", name=second, exact=True).click()
-        assert p.locator("#view .opts button[aria-pressed=true]").inner_text() == second
+        expected_revised_answer = second
     else:  # 여러 질문을 넘긴 뒤 중단하는 사용자
         tap(p, "넘기기")
         tap(p, "넘기기")
@@ -642,5 +643,8 @@ def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme
     tap(p, "모르겠어요")
     assert len(data(p)["log"]) == 1
     assert len(data(p)["log"][0]["ans"]) >= 1
+    if expected_revised_answer is not None:
+        revised = next(item for item in data(p)["log"][0]["ans"] if item["q"] == first_question)
+        assert revised["a"] == expected_revised_answer
     assert p.evaluate("document.documentElement.scrollWidth") == width
     assert p.errors == [], f"{persona}: {p.errors}"
