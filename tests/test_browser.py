@@ -547,3 +547,47 @@ def test_story_text_is_rendered_as_text_not_html(device):
     tap(p, "남기기")
     assert "<b>test</b>" in p.inner_text("#view")
     assert p.locator("#view img, #view b").count() == 0
+
+# Persona regressions: users who cannot answer, skip, or revise an answer.
+def test_all_questions_can_be_skipped_without_forcing_a_profile(device):
+    p = device()
+    other(p, "질문에 답하기")
+    for _ in range(17):
+        tap(p, "넘기기")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    assert len(saved) == 17
+    assert all(item["a"] == "넘김" for item in saved)
+    assert "이번에는 모두 넘겼어요" in p.inner_text("#view")
+
+
+def test_cannot_answer_flow_keeps_uncertainty_without_inventing_a_choice(device):
+    p = device()
+    other(p, "질문에 답하기")
+    question = p.locator("#view h2").inner_text()
+    tap(p, "모르겠어요")
+    tap(p, "말하기 어려워요")
+    tap(p, "멍해요")
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    item = next(x for x in saved if x["q"] == question)
+    assert item["a"] == "모름"
+    assert item["why"] == "멍해요"
+
+
+def test_previous_answer_is_restored_and_can_be_changed(device):
+    p = device()
+    other(p, "질문에 답하기")
+    question = p.locator("#view h2").inner_text()
+    choices = p.locator("#view .opts button")
+    first, second = choices.nth(0).inner_text(), choices.nth(1).inner_text()
+    choices.nth(0).click()
+    tap(p, "이전")
+    assert p.locator("#view .opts button[aria-pressed=true]").inner_text() == first
+    p.get_by_role("button", name=second, exact=True).click()
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    assert next(x for x in saved if x["q"] == question)["a"] == second
+
