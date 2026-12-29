@@ -618,7 +618,7 @@ def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme
     elif mode == 1:  # 답하기 어려운 사용자
         p.locator("#view button").filter(
             has_text=re.compile(r"^(모르겠어요|고르기 어려워요)$")
-        ).click()
+        ).first.click()
         tap(p, "말하기 어려워요")
         tap(p, "멍해요")
         assert data(p)["log"] == []
