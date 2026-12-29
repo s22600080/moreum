@@ -591,3 +591,45 @@ def test_previous_answer_is_restored_and_can_be_changed(device):
     saved = data(p)["log"][0]["ans"]
     assert next(x for x in saved if x["q"] == question)["a"] == second
 
+
+
+# 50 independent browser contexts: one per persona lens.
+# Each run uses a fresh context and synthetic data; the persona changes the
+# interaction pressure and browser environment rather than merely changing a label.
+PERSONA_CASES = [
+    (f"P{i:02d}", i % 3, [320, 375, 412, 768, 1280][i % 5],
+     ["light", "dark"][i % 2], ["reduce", "no-preference"][i % 2])
+    for i in range(1, 51)
+]
+
+
+@pytest.mark.parametrize("persona,mode,width,scheme,motion", PERSONA_CASES)
+def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme, motion):
+    """50개 persona 각각 새 브라우저 컨텍스트에서 핵심 여정과 복구를 확인한다."""
+    p = device(color_scheme=scheme, reduced_motion=motion)
+    p.set_viewport_size({"width": width, "height": 800})
+    assert p.locator("#view.home .welcome h2").inner_text() == "몰라도 괜찮아요."
+    other(p, "질문에 답하기")
+    first_question = p.locator("#view h2").inner_text()
+
+    if mode == 0:  # 빠른 사용자 / 명확한 선택
+        p.locator("#view .opts button").first.click()
+        assert p.locator("#view h2").inner_text() != first_question
+    elif mode == 1:  # 답하기 어려운 사용자
+        p.locator("#view button").filter(
+            has_text=re.compile(r"^(모르겠어요|고르기 어려워요)$")
+        ).click()
+        tap(p, "말하기 어려워요")
+        tap(p, "멍해요")
+        assert data(p)["log"] == []
+    else:  # 질문을 건너뛰는 사용자
+        tap(p, "넘기기")
+        assert data(p)["log"] == []
+
+    # The user can stop without being forced to manufacture a complete profile.
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    assert len(data(p)["log"]) == 1
+    assert len(data(p)["log"][0]["ans"]) >= 1
+    assert p.evaluate("document.documentElement.scrollWidth") == width
+    assert p.errors == [], f"{persona}: {p.errors}"
