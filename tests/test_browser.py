@@ -597,7 +597,7 @@ def test_previous_answer_is_restored_and_can_be_changed(device):
 # Each run uses a fresh context and synthetic data; the persona changes the
 # interaction pressure and browser environment rather than merely changing a label.
 PERSONA_CASES = [
-    (f"P{i:02d}", i % 3, [320, 375, 412, 768, 1280][i % 5],
+    (f"P{i:02d}", i % 5, [320, 375, 412, 768, 1280][i % 5],
      ["light", "dark"][i % 2], ["reduce", "no-preference"][i % 2])
     for i in range(1, 51)
 ]
@@ -622,7 +622,18 @@ def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme
         tap(p, "말하기 어려워요")
         tap(p, "멍해요")
         assert data(p)["log"] == []
-    else:  # 질문을 건너뛰는 사용자
+    elif mode == 2:  # 질문을 건너뛰는 사용자
+        tap(p, "넘기기")
+        assert data(p)["log"] == []
+    elif mode == 3:  # 답을 바꾸는 사용자
+        choices = p.locator("#view .opts button")
+        second = choices.nth(1).inner_text()
+        choices.nth(0).click()
+        tap(p, "이전")
+        p.get_by_role("button", name=second, exact=True).click()
+        assert p.locator("#view .opts button[aria-pressed=true]").inner_text() == second
+    else:  # 여러 질문을 넘긴 뒤 중단하는 사용자
+        tap(p, "넘기기")
         tap(p, "넘기기")
         assert data(p)["log"] == []
 
