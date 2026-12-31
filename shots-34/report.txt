@@ -1,0 +1,12 @@
+실패  비행기 모드에서 첫 화면: 기다려도 안 됨: 첫 화면
+중단: Error: Command failed: adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"
+adb: device offline
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at sh (file:///home/runner/work/moreum/moreum/android/test/device.mjs:9:22)
+    at focus (file:///home/runner/work/moreum/moreum/android/test/device.mjs:12:21)
+    at check (file:///home/runner/work/moreum/moreum/android/test/device.mjs:34:64)
+    at file:///home/runner/work/moreum/moreum/android/test/device.mjs:97:7

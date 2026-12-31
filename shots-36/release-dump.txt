@@ -1,0 +1,4 @@
+release hierarchy attempt 1/12
+UI hierchary dumped to: /sdcard/moreum-release.xml
+release hierarchy attempt 2/12
+UI hierchary dumped to: /sdcard/moreum-release.xml

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.moreum.note/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.moreum.note/.MainActivity
+TotalTime: 1393
+WaitTime: 1397
+Complete

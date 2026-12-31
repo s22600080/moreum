@@ -1,0 +1,558 @@
+# compiler: R8
+# compiler_version: 8.13.6
+# min_api: 26
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: e86e22494483cd34a421c0bb4b4770138fcd83c810516350be1abf83fb23889f
+# pg_map_hash: SHA-256 e86e22494483cd34a421c0bb4b4770138fcd83c810516350be1abf83fb23889f
+app.moreum.note.MainActivity -> app.moreum.note.MainActivity:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    android.widget.FrameLayout root -> a
+    android.webkit.WebView web -> b
+    android.webkit.ValueCallback picking -> c
+    byte[] saving -> d
+    boolean denied -> e
+    boolean canBack -> f
+    boolean unlocked -> g
+    boolean unlocking -> h
+    long left -> i
+    android.window.OnBackInvokedCallback back -> j
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/h;"}
+    int $r8$clinit -> k
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():47:47 -> <init>
+    2:9:boolean go(android.content.Intent,int):311:311 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lapp/moreum/note/MainActivity;Landroid/content/Intent;I)Z"}
+    10:19:void toast(int):329:329 -> a
+    10:19:boolean go(android.content.Intent,int):314 -> a
+    20:22:boolean go(android.content.Intent,int):315:315 -> a
+    1:6:void watchBack():196:196 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lapp/moreum/note/MainActivity;)V"}
+    7:11:void watchBack():196:196 -> b
+    12:19:void watchBack():197:197 -> b
+    20:26:void watchBack():198:198 -> b
+    27:38:void watchBack():199:199 -> b
+    39:42:void watchBack():200:200 -> b
+    43:52:void watchBack():201:201 -> b
+    53:55:void watchBack():202:202 -> b
+    1:5:void goBack():214:214 -> c
+    6:47:void goBack():215:215 -> c
+    48:53:void goBack():216:216 -> c
+    1:4:void guard():227:227 -> d
+    5:19:void guard():229:229 -> d
+    20:45:void guard():230:230 -> d
+    46:52:void guard():231:231 -> d
+    53:65:void guard():232:232 -> d
+    66:70:void guard():233:233 -> d
+    71:98:void guard():234:234 -> d
+    99:100:void guard():236:236 -> d
+    101:104:void guard():237:237 -> d
+    1:7:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> e
+    1:7:boolean lockOn():222 -> e
+    8:32:boolean lockOn():222:222 -> e
+    1:10:void start():117:117 -> f
+    11:17:void start():118:118 -> f
+    18:24:void start():119:119 -> f
+    25:27:void start():120:120 -> f
+    28:31:void start():121:121 -> f
+    32:34:void start():122:122 -> f
+    35:37:void start():123:123 -> f
+    38:45:void start():124:124 -> f
+    46:65:void textSize(android.content.res.Configuration):250:250 -> f
+    46:65:void start():124 -> f
+    66:68:void start():125:125 -> f
+    69:80:void start():126:126 -> f
+    81:90:void start():127:127 -> f
+    91:100:void start():164:164 -> f
+    101:114:void start():189:189 -> f
+    1:28:void tell(java.lang.String):304:304 -> g
+    1:9:void onActivityResult(int,int,android.content.Intent):334:334 -> onActivityResult
+    10:13:void onActivityResult(int,int,android.content.Intent):336:336 -> onActivityResult
+    14:17:void onActivityResult(int,int,android.content.Intent):337:337 -> onActivityResult
+    18:20:void onActivityResult(int,int,android.content.Intent):338:338 -> onActivityResult
+    21:29:void onActivityResult(int,int,android.content.Intent):339:339 -> onActivityResult
+    30:37:void onActivityResult(int,int,android.content.Intent):342:342 -> onActivityResult
+    38:45:void onActivityResult(int,int,android.content.Intent):343:343 -> onActivityResult
+    46:52:void onActivityResult(int,int,android.content.Intent):344:344 -> onActivityResult
+    53:60:void onActivityResult(int,int,android.content.Intent):345:345 -> onActivityResult
+    61:62:void onActivityResult(int,int,android.content.Intent):347:347 -> onActivityResult
+    63:64:void onActivityResult(int,int,android.content.Intent):348:348 -> onActivityResult
+    65:74:void onActivityResult(int,int,android.content.Intent):349:349 -> onActivityResult
+    75:78:void onActivityResult(int,int,android.content.Intent):363:363 -> onActivityResult
+    1:8:void onBackPressed():209:209 -> onBackPressed
+    9:12:void onBackPressed():210:210 -> onBackPressed
+    1:3:void onConfigurationChanged(android.content.res.Configuration):255:255 -> onConfigurationChanged
+    4:23:void textSize(android.content.res.Configuration):250:250 -> onConfigurationChanged
+    4:23:void onConfigurationChanged(android.content.res.Configuration):256 -> onConfigurationChanged
+    24:35:void onConfigurationChanged(android.content.res.Configuration):257:257 -> onConfigurationChanged
+    36:46:void onConfigurationChanged(android.content.res.Configuration):258:258 -> onConfigurationChanged
+    47:52:void onConfigurationChanged(android.content.res.Configuration):259:259 -> onConfigurationChanged
+    1:3:void onCreate(android.os.Bundle):62:62 -> onCreate
+    4:13:void onCreate(android.os.Bundle):63:63 -> onCreate
+    14:20:void onCreate(android.os.Bundle):64:64 -> onCreate
+    21:25:void onCreate(android.os.Bundle):65:65 -> onCreate
+    26:31:void onCreate(android.os.Bundle):66:66 -> onCreate
+    32:41:void onCreate(android.os.Bundle):68:68 -> onCreate
+    42:48:void onCreate(android.os.Bundle):74:74 -> onCreate
+    49:50:void onCreate(android.os.Bundle):75:75 -> onCreate
+    51:71:int major(java.lang.String):86:86 -> onCreate
+    51:71:void onCreate(android.os.Bundle):75 -> onCreate
+    72:76:void onCreate(android.os.Bundle):79:79 -> onCreate
+    77:94:void onCreate(android.os.Bundle):80:80 -> onCreate
+    95:98:java.lang.String target(android.content.Intent):111:111 -> onCreate
+    95:98:void onCreate(android.os.Bundle):80 -> onCreate
+    99:111:java.lang.String target(android.content.Intent):112:112 -> onCreate
+    99:111:void onCreate(android.os.Bundle):80 -> onCreate
+    112:116:void onCreate(android.os.Bundle):80:80 -> onCreate
+    117:120:void onCreate(android.os.Bundle):81:81 -> onCreate
+    121:134:void tooOld():93:93 -> onCreate
+    121:134:void onCreate(android.os.Bundle):76 -> onCreate
+    135:140:void tooOld():94:94 -> onCreate
+    135:140:void onCreate(android.os.Bundle):76 -> onCreate
+    141:145:void tooOld():95:95 -> onCreate
+    141:145:void onCreate(android.os.Bundle):76 -> onCreate
+    146:148:void tooOld():96:96 -> onCreate
+    146:148:void onCreate(android.os.Bundle):76 -> onCreate
+    149:151:void tooOld():97:97 -> onCreate
+    149:151:void onCreate(android.os.Bundle):76 -> onCreate
+    152:159:void tooOld():98:98 -> onCreate
+    152:159:void onCreate(android.os.Bundle):76 -> onCreate
+    160:164:void tooOld():99:99 -> onCreate
+    160:164:void onCreate(android.os.Bundle):76 -> onCreate
+    165:167:void tooOld():100:100 -> onCreate
+    165:167:void onCreate(android.os.Bundle):76 -> onCreate
+    168:170:void tooOld():101:101 -> onCreate
+    168:170:void onCreate(android.os.Bundle):76 -> onCreate
+    171:178:void tooOld():102:102 -> onCreate
+    171:178:void onCreate(android.os.Bundle):76 -> onCreate
+    179:181:void tooOld():103:103 -> onCreate
+    179:181:void onCreate(android.os.Bundle):76 -> onCreate
+    182:189:void tooOld():104:104 -> onCreate
+    182:189:void onCreate(android.os.Bundle):76 -> onCreate
+    190:192:void tooOld():105:105 -> onCreate
+    190:192:void onCreate(android.os.Bundle):76 -> onCreate
+    193:195:void tooOld():106:106 -> onCreate
+    193:195:void onCreate(android.os.Bundle):76 -> onCreate
+    196:201:void tooOld():107:107 -> onCreate
+    196:201:void onCreate(android.os.Bundle):76 -> onCreate
+    1:4:void onDestroy():295:295 -> onDestroy
+    5:9:void onDestroy():296:296 -> onDestroy
+    10:15:void onDestroy():297:297 -> onDestroy
+    16:17:void onDestroy():298:298 -> onDestroy
+    18:21:void onDestroy():300:300 -> onDestroy
+    1:3:void onNewIntent(android.content.Intent):264:264 -> onNewIntent
+    4:6:void onNewIntent(android.content.Intent):265:265 -> onNewIntent
+    7:22:void onNewIntent(android.content.Intent):266:266 -> onNewIntent
+    23:26:java.lang.String target(android.content.Intent):111:111 -> onNewIntent
+    23:26:void onNewIntent(android.content.Intent):266 -> onNewIntent
+    27:39:java.lang.String target(android.content.Intent):112:112 -> onNewIntent
+    27:39:void onNewIntent(android.content.Intent):266 -> onNewIntent
+    40:43:void onNewIntent(android.content.Intent):266:266 -> onNewIntent
+    1:7:void onPause():283:283 -> onPause
+    8:11:void onPause():284:284 -> onPause
+    5:20:void onRequestPermissionsResult(int,java.lang.String[],int[]):370:370 -> onRequestPermissionsResult
+    21:26:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> onRequestPermissionsResult
+    21:26:void onRequestPermissionsResult(int,java.lang.String[],int[]):371 -> onRequestPermissionsResult
+    27:39:void onRequestPermissionsResult(int,java.lang.String[],int[]):371:371 -> onRequestPermissionsResult
+    40:42:void onRequestPermissionsResult(int,java.lang.String[],int[]):372:372 -> onRequestPermissionsResult
+    43:48:void onRequestPermissionsResult(int,java.lang.String[],int[]):373:373 -> onRequestPermissionsResult
+    1:3:void onResume():271:271 -> onResume
+    4:6:void onResume():272:272 -> onResume
+    7:10:void onResume():273:273 -> onResume
+    11:13:void onResume():274:274 -> onResume
+    14:18:void onResume():275:275 -> onResume
+    19:25:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> onResume
+    19:25:void onResume():277 -> onResume
+    26:42:void onResume():277:277 -> onResume
+    43:44:void onResume():278:278 -> onResume
+    45:57:void app.moreum.note.Reminder.clear(android.content.Context):59:59 -> onResume
+    45:57:void onResume():278 -> onResume
+    1:3:void onSaveInstanceState(android.os.Bundle):289:289 -> onSaveInstanceState
+    4:11:void onSaveInstanceState(android.os.Bundle):290:290 -> onSaveInstanceState
+    1:3:void onStop():242:242 -> onStop
+    4:10:void onStop():243:243 -> onStop
+app.moreum.note.MainActivity$$ExternalSyntheticApiModelOutline0 -> a.a:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.graphics.Insets a.MainActivity$$ExternalSyntheticApiModelOutline0.m(android.view.WindowInsets,int):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:android.view.WindowInsets a.MainActivity$$ExternalSyntheticApiModelOutline0.m():0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$1():0:0 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int a.MainActivity$$ExternalSyntheticApiModelOutline0.m$2():0:0 -> e
+      # {"id":"com.android.tools.r8.synthesized"}
+app.moreum.note.MainActivity$$ExternalSyntheticApiModelOutline10 -> a.b:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:5:android.window.OnBackInvokedDispatcher a.MainActivity$$ExternalSyntheticApiModelOutline10.m(app.moreum.note.MainActivity):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:void a.MainActivity$$ExternalSyntheticApiModelOutline10.m(android.window.OnBackInvokedDispatcher,a.MainActivity$$ExternalSyntheticLambda16):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/h;)V"}
+    1:4:void a.MainActivity$$ExternalSyntheticApiModelOutline10.m$1(android.window.OnBackInvokedDispatcher,a.MainActivity$$ExternalSyntheticLambda16):0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/window/OnBackInvokedDispatcher;La/h;)V"}
+app.moreum.note.MainActivity$$ExternalSyntheticApiModelOutline4 -> a.c:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m(android.graphics.Insets):0:0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$1(android.graphics.Insets):0:0 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$2(android.graphics.Insets):0:0 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:3:int a.MainActivity$$ExternalSyntheticApiModelOutline4.m$3(android.graphics.Insets):0:0 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+app.moreum.note.MainActivity$$ExternalSyntheticLambda12 -> a.d:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity app.moreum.note.MainActivity$$InternalSyntheticLambda$1$139e9302fdaa5e10f9a4f9fe8263f0ba57b34ade3f35f99bf417f2f5858182a2$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    byte[] app.moreum.note.MainActivity$$InternalSyntheticLambda$1$139e9302fdaa5e10f9a4f9fe8263f0ba57b34ade3f35f99bf417f2f5858182a2$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.net.Uri app.moreum.note.MainActivity$$InternalSyntheticLambda$1$139e9302fdaa5e10f9a4f9fe8263f0ba57b34ade3f35f99bf417f2f5858182a2$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.MainActivity$$ExternalSyntheticLambda12.<init>(app.moreum.note.MainActivity,byte[],android.net.Uri):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:13:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):351:351 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    14:25:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):352:352 -> run
+    26:33:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):354:354 -> run
+    34:44:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):352:352 -> run
+    45:47:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):357:357 -> run
+    48:56:void app.moreum.note.MainActivity.lambda$onActivityResult$3(byte[],android.net.Uri):362:362 -> run
+app.moreum.note.MainActivity$$ExternalSyntheticLambda13 -> a.e:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    3:20:android.view.WindowInsets app.moreum.note.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):69:69 -> onApplyWindowInsets
+    21:39:android.view.WindowInsets app.moreum.note.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):70:70 -> onApplyWindowInsets
+    40:44:android.view.WindowInsets app.moreum.note.MainActivity.lambda$onCreate$0(android.view.View,android.view.WindowInsets):71:71 -> onApplyWindowInsets
+app.moreum.note.MainActivity$$ExternalSyntheticLambda14 -> a.f:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity app.moreum.note.MainActivity$$InternalSyntheticLambda$2$49b4189a7eb78275c82f2740c023424f5d7804aad7dc61e675f8fa1c5b368967$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda14.<init>(app.moreum.note.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:10:void app.moreum.note.MainActivity.lambda$tooOld$1(android.view.View):104:104 -> onClick
+    11:25:void app.moreum.note.MainActivity.view(android.net.Uri):322:322 -> onClick
+    11:25:void app.moreum.note.MainActivity.lambda$tooOld$1(android.view.View):104 -> onClick
+    26:33:void app.moreum.note.MainActivity.toast(int):329:329 -> onClick
+    26:33:void app.moreum.note.MainActivity.view(android.net.Uri):324 -> onClick
+    26:33:void app.moreum.note.MainActivity.lambda$tooOld$1(android.view.View):104 -> onClick
+app.moreum.note.MainActivity$$ExternalSyntheticLambda15 -> a.g:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity app.moreum.note.MainActivity$$InternalSyntheticLambda$2$72ee381f95734c37be07ae3699e559413d4d94be5de1cf1c0ae4d5360344aa90$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    int app.moreum.note.MainActivity$$InternalSyntheticLambda$2$72ee381f95734c37be07ae3699e559413d4d94be5de1cf1c0ae4d5360344aa90$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$$ExternalSyntheticLambda15.<init>(app.moreum.note.MainActivity,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    4:15:void app.moreum.note.MainActivity.toast(int):329:329 -> run
+    4:15:void app.moreum.note.MainActivity.lambda$onActivityResult$2(int):362 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+app.moreum.note.MainActivity$$ExternalSyntheticLambda16 -> a.h:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity app.moreum.note.MainActivity$$InternalSyntheticLambda$3$795414a96ac2b3df4d53fd89422d6d8d4a1320e03c099e1423de0a12469f8e9a$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$$ExternalSyntheticLambda16.<init>(app.moreum.note.MainActivity):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$$ExternalSyntheticLambda16.onBackInvoked():0:0 -> onBackInvoked
+      # {"id":"com.android.tools.r8.synthesized"}
+app.moreum.note.MainActivity$1 -> a.i:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.moreum.note.MainActivity this$0 -> a
+    1:6:void <init>(app.moreum.note.MainActivity):127:127 -> <init>
+    1:17:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):147:147 -> doUpdateVisitedHistory
+    18:21:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):148:148 -> doUpdateVisitedHistory
+    22:25:void doUpdateVisitedHistory(android.webkit.WebView,java.lang.String,boolean):149:149 -> doUpdateVisitedHistory
+    1:7:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):156:156 -> onRenderProcessGone
+    8:11:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):157:157 -> onRenderProcessGone
+    12:13:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):158:158 -> onRenderProcessGone
+    14:16:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):159:159 -> onRenderProcessGone
+    17:25:boolean onRenderProcessGone(android.webkit.WebView,android.webkit.RenderProcessGoneDetail):160:160 -> onRenderProcessGone
+    1:3:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):130:132 -> shouldInterceptRequest
+    4:4:boolean app.moreum.note.Site.vault(android.net.Uri):18:18 -> shouldInterceptRequest
+    4:4:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):27 -> shouldInterceptRequest
+    4:4:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    5:6:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):28:29 -> shouldInterceptRequest
+    5:6:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    7:9:java.lang.String app.moreum.note.Site.file(java.lang.String):41:43 -> shouldInterceptRequest
+    7:9:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):29 -> shouldInterceptRequest
+    7:9:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    10:10:java.lang.String app.moreum.note.Site.file(java.lang.String):42:42 -> shouldInterceptRequest
+    10:10:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):29 -> shouldInterceptRequest
+    10:10:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    11:11:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):31:31 -> shouldInterceptRequest
+    11:11:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    12:12:android.webkit.WebResourceResponse app.moreum.note.Site.get(android.content.res.AssetManager,android.net.Uri):36:36 -> shouldInterceptRequest
+    12:12:android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest):132 -> shouldInterceptRequest
+    1:1:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):137:137 -> shouldOverrideUrlLoading
+    2:3:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):139:140 -> shouldOverrideUrlLoading
+    4:4:void app.moreum.note.MainActivity.view(android.net.Uri):322:322 -> shouldOverrideUrlLoading
+    4:4:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):140 -> shouldOverrideUrlLoading
+    5:5:void app.moreum.note.MainActivity.toast(int):329:329 -> shouldOverrideUrlLoading
+    5:5:void app.moreum.note.MainActivity.view(android.net.Uri):324 -> shouldOverrideUrlLoading
+    5:5:boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest):140 -> shouldOverrideUrlLoading
+app.moreum.note.MainActivity$2 -> a.m:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.moreum.note.MainActivity this$0 -> a
+    1:6:void <init>(app.moreum.note.MainActivity):164:164 -> <init>
+    1:1:boolean onJsAlert(android.webkit.WebView,java.lang.String,java.lang.String,android.webkit.JsResult):167:167 -> onJsAlert
+    1:5:boolean onJsConfirm(android.webkit.WebView,java.lang.String,java.lang.String,android.webkit.JsResult):173:177 -> onJsConfirm
+    1:10:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):183:183 -> onShowFileChooser
+    11:12:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):184:184 -> onShowFileChooser
+    13:37:boolean onShowFileChooser(android.webkit.WebView,android.webkit.ValueCallback,android.webkit.WebChromeClient$FileChooserParams):186:186 -> onShowFileChooser
+app.moreum.note.MainActivity$2$$ExternalSyntheticLambda0 -> a.j:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    android.webkit.JsResult app.moreum.note.MainActivity$2$$InternalSyntheticLambda$2$2fa3b22d8b8b507eb1d2804b541cbdb022b0ace0ba827bbb8c6744bf53bd43fa$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$2$$ExternalSyntheticLambda0.<init>(android.webkit.JsResult):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    3:6:void app.moreum.note.MainActivity$2.lambda$onJsAlert$0(android.webkit.JsResult,android.content.DialogInterface):167:167 -> onDismiss
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;)V"}
+app.moreum.note.MainActivity$2$$ExternalSyntheticLambda1 -> a.k:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    boolean[] app.moreum.note.MainActivity$2$$InternalSyntheticLambda$2$463f7186406ac64de6834c995b3bd4436b419c17dc182e0d0c66be7b408b96cc$0.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$2$$ExternalSyntheticLambda1.<init>(boolean[]):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    3:7:void app.moreum.note.MainActivity$2.lambda$onJsConfirm$1(boolean[],android.content.DialogInterface,int):175:175 -> onClick
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;I)V"}
+app.moreum.note.MainActivity$2$$ExternalSyntheticLambda2 -> a.l:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    boolean[] app.moreum.note.MainActivity$2$$InternalSyntheticLambda$2$463f7186406ac64de6834c995b3bd4436b419c17dc182e0d0c66be7b408b96cc$1.f$0 -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.webkit.JsResult app.moreum.note.MainActivity$2$$InternalSyntheticLambda$2$463f7186406ac64de6834c995b3bd4436b419c17dc182e0d0c66be7b408b96cc$1.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$2$$ExternalSyntheticLambda2.<init>(boolean[],android.webkit.JsResult):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    2:17:void app.moreum.note.MainActivity$2.lambda$onJsConfirm$2(boolean[],android.webkit.JsResult,android.content.DialogInterface):177:177 -> onDismiss
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/DialogInterface;)V"}
+app.moreum.note.MainActivity$Bridge -> a.s:
+# {"id":"sourceFile","fileName":"MainActivity.java"}
+    app.moreum.note.MainActivity this$0 -> a
+    1:6:void <init>(app.moreum.note.MainActivity):381:381 -> <init>
+    1:8:boolean addWidget():481:481 -> addWidget
+    9:32:boolean addWidget():482:482 -> addWidget
+    1:12:void canBack(boolean):384:384 -> canBack
+    1:22:boolean dark():393:393 -> dark
+    1:20:void keep(java.lang.String):418:418 -> keep
+    1:15:java.lang.String kept():423:423 -> kept
+    1:14:boolean lock(boolean):404:404 -> lock
+    15:21:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> lock
+    15:21:boolean lock(boolean):405 -> lock
+    22:42:boolean lock(boolean):405:405 -> lock
+    43:56:boolean lock(boolean):406:406 -> lock
+    1:9:boolean locked():398:398 -> locked
+    1:9:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> reminder
+    1:9:java.lang.String reminder():454 -> reminder
+    10:14:java.lang.String reminder():455:455 -> reminder
+    15:27:java.lang.String reminder():456:456 -> reminder
+    28:42:boolean app.moreum.note.MainActivity.allowed():377:377 -> reminder
+    28:42:java.lang.String reminder():456 -> reminder
+    43:48:java.lang.String reminder():456:456 -> reminder
+    49:68:java.lang.String reminder():457:457 -> reminder
+    69:70:java.lang.String reminder():458:458 -> reminder
+    71:82:boolean app.moreum.note.MainActivity.allowed():377:377 -> reminder
+    71:82:java.lang.String reminder():458 -> reminder
+    83:104:java.lang.String reminder():458:458 -> reminder
+    2:5:void saveFile(java.lang.String,java.lang.String,java.lang.String):438:438 -> saveFile
+    6:16:void saveFile(java.lang.String,java.lang.String,java.lang.String):439:439 -> saveFile
+    14:22:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> setReminder
+    14:22:void setReminder(boolean,int,int):464 -> setReminder
+    23:47:void setReminder(boolean,int,int):464:464 -> setReminder
+    48:57:void setReminder(boolean,int,int):465:465 -> setReminder
+    1:11:void share(java.lang.String):433:433 -> share
+    1:9:android.content.SharedPreferences app.moreum.note.Question.prefs(android.content.Context):23:23 -> sync
+    1:9:void sync(java.lang.String):448 -> sync
+    10:22:void sync(java.lang.String):448:448 -> sync
+    23:31:void sync(java.lang.String):449:449 -> sync
+    1:3:java.lang.String version():428:428 -> version
+app.moreum.note.MainActivity$Bridge$$ExternalSyntheticLambda0 -> a.n:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int a.MainActivity$Bridge$$ExternalSyntheticLambda0.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity$Bridge app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$16a94e5a90eb4da54c42100a37c14ee423db483873a7e6c12dc909ab16ce23e5$0.f$0 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/s;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    boolean app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$16a94e5a90eb4da54c42100a37c14ee423db483873a7e6c12dc909ab16ce23e5$0.f$1 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.MainActivity$Bridge$$ExternalSyntheticLambda0.<init>(a.MainActivity$Bridge,boolean,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/s;ZI)V"}
+    6:12:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):466:466 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    13:16:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):467:467 -> run
+    17:30:boolean app.moreum.note.MainActivity.allowed():377:377 -> run
+    17:30:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):467 -> run
+    31:36:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):468:468 -> run
+    37:48:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):469:469 -> run
+    49:50:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):472:472 -> run
+    51:53:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):474:474 -> run
+    54:59:void app.moreum.note.MainActivity$Bridge.lambda$setReminder$5(boolean):475:475 -> run
+    60:67:void app.moreum.note.MainActivity$Bridge.lambda$canBack$0(boolean):385:385 -> run
+    68:72:void app.moreum.note.MainActivity$Bridge.lambda$canBack$0(boolean):386:386 -> run
+app.moreum.note.MainActivity$Bridge$$ExternalSyntheticLambda2 -> a.o:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity$Bridge app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$49502ded669d187fe286c189d955d1df2e44b941bda572af92425804ad017e76$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/s;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    byte[] app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$49502ded669d187fe286c189d955d1df2e44b941bda572af92425804ad017e76$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$49502ded669d187fe286c189d955d1df2e44b941bda572af92425804ad017e76$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$49502ded669d187fe286c189d955d1df2e44b941bda572af92425804ad017e76$0.f$3 -> d
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:1:void a.MainActivity$Bridge$$ExternalSyntheticLambda2.<init>(a.MainActivity$Bridge,byte[],java.lang.String,java.lang.String):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/s;[BLjava/lang/String;Ljava/lang/String;)V"}
+    1:8:void app.moreum.note.MainActivity$Bridge.lambda$saveFile$3(byte[],java.lang.String,java.lang.String):440:440 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    9:19:void app.moreum.note.MainActivity$Bridge.lambda$saveFile$3(byte[],java.lang.String,java.lang.String):441:441 -> run
+    20:57:void app.moreum.note.MainActivity$Bridge.lambda$saveFile$3(byte[],java.lang.String,java.lang.String):442:442 -> run
+app.moreum.note.MainActivity$Bridge$$ExternalSyntheticLambda3 -> a.p:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity$Bridge app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$7a30516c5288e7043ecb2110286a4766eae18aa319894f07607923837c83cfb4$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/s;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:6:void a.MainActivity$Bridge$$ExternalSyntheticLambda3.<init>(a.MainActivity$Bridge):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/s;)V"}
+    3:6:void app.moreum.note.MainActivity$Bridge.lambda$sync$4():449:449 -> run
+    7:13:void app.moreum.note.Widget.refresh(android.content.Context):24:24 -> run
+    7:13:void app.moreum.note.MainActivity$Bridge.lambda$sync$4():449 -> run
+    14:20:void app.moreum.note.Widget.refresh(android.content.Context):26:26 -> run
+    14:20:void app.moreum.note.MainActivity$Bridge.lambda$sync$4():449 -> run
+    21:35:void app.moreum.note.Widget.refresh(android.content.Context):27:27 -> run
+    21:35:void app.moreum.note.MainActivity$Bridge.lambda$sync$4():449 -> run
+app.moreum.note.MainActivity$Bridge$$ExternalSyntheticLambda4 -> a.q:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity$Bridge app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$a656dc7b24f0582ef92cc0a4085e9c1373e5f3e0fad95a535f91d95e9488c65e$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/s;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    java.lang.String app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$a656dc7b24f0582ef92cc0a4085e9c1373e5f3e0fad95a535f91d95e9488c65e$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:8:void a.MainActivity$Bridge$$ExternalSyntheticLambda4.<init>(a.MainActivity$Bridge,java.lang.String):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/s;Ljava/lang/String;)V"}
+    1:34:void app.moreum.note.MainActivity$Bridge.lambda$share$2(java.lang.String):433:433 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+app.moreum.note.MainActivity$Bridge$$ExternalSyntheticLambda5 -> a.r:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    app.moreum.note.MainActivity$Bridge app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$f85b9c43f0d624755ea46920ae223193685ba50ebb7199f5ec498b462f660589$0.f$0 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La/s;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    boolean app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$f85b9c43f0d624755ea46920ae223193685ba50ebb7199f5ec498b462f660589$0.f$1 -> b
+      # {"id":"com.android.tools.r8.synthesized"}
+    boolean app.moreum.note.MainActivity$Bridge$$InternalSyntheticLambda$2$f85b9c43f0d624755ea46920ae223193685ba50ebb7199f5ec498b462f660589$0.f$2 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:10:void a.MainActivity$Bridge$$ExternalSyntheticLambda5.<init>(a.MainActivity$Bridge,boolean,boolean):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La/s;ZZ)V"}
+    1:7:void app.moreum.note.MainActivity$Bridge.lambda$lock$1(boolean,boolean):407:407 -> run
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()V"}
+    8:10:void app.moreum.note.MainActivity$Bridge.lambda$lock$1(boolean,boolean):408:408 -> run
+    11:22:void app.moreum.note.MainActivity$Bridge.lambda$lock$1(boolean,boolean):409:409 -> run
+    23:30:void app.moreum.note.MainActivity.toast(int):329:329 -> run
+    23:30:void app.moreum.note.MainActivity$Bridge.lambda$lock$1(boolean,boolean):409 -> run
+app.moreum.note.Question -> a.t:
+# {"id":"sourceFile","fileName":"Question.java"}
+    java.lang.String text -> a
+    java.lang.String[] choices -> b
+    boolean done -> c
+    1:3:void <init>(java.lang.String,java.lang.String[],boolean):16:16 -> <init>
+    4:5:void <init>(java.lang.String,java.lang.String[],boolean):17:17 -> <init>
+    6:7:void <init>(java.lang.String,java.lang.String[],boolean):18:18 -> <init>
+    8:10:void <init>(java.lang.String,java.lang.String[],boolean):19:19 -> <init>
+    1:8:android.content.SharedPreferences prefs(android.content.Context):23:23 -> a
+    1:11:app.moreum.note.Question today(android.content.Context):27:27 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;)La/t;"}
+    12:26:app.moreum.note.Question today(android.content.Context):29:29 -> b
+    27:40:app.moreum.note.Question today(android.content.Context):30:30 -> b
+    41:58:app.moreum.note.Question today(android.content.Context):31:31 -> b
+    59:66:app.moreum.note.Question today(android.content.Context):32:32 -> b
+    67:90:app.moreum.note.Question today(android.content.Context):33:33 -> b
+    91:98:app.moreum.note.Question today(android.content.Context):35:35 -> b
+app.moreum.note.Reminder -> app.moreum.note.Reminder:
+# {"id":"sourceFile","fileName":"Reminder.java"}
+    int $r8$clinit -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():16:16 -> <init>
+    1:4:void schedule(android.content.Context):29:29 -> a
+    5:13:void schedule(android.content.Context):30:30 -> a
+    14:33:void schedule(android.content.Context):31:31 -> a
+    34:41:void schedule(android.content.Context):32:32 -> a
+    42:45:void schedule(android.content.Context):33:33 -> a
+    46:49:void schedule(android.content.Context):36:36 -> a
+    50:71:void schedule(android.content.Context):37:37 -> a
+    72:83:void schedule(android.content.Context):38:38 -> a
+    84:107:void schedule(android.content.Context):39:39 -> a
+    1:1:void onReceive(android.content.Context,android.content.Intent):23:23 -> onReceive
+    2:14:void ring(android.content.Context):43:55 -> onReceive
+    2:14:void onReceive(android.content.Context,android.content.Intent):23 -> onReceive
+    15:15:void ring(android.content.Context):48:48 -> onReceive
+    15:15:void onReceive(android.content.Context,android.content.Intent):23 -> onReceive
+    16:17:void onReceive(android.content.Context,android.content.Intent):24:25 -> onReceive
+    18:18:void app.moreum.note.Widget.refresh(android.content.Context):24:24 -> onReceive
+    18:18:void onReceive(android.content.Context,android.content.Intent):25 -> onReceive
+    19:20:void app.moreum.note.Widget.refresh(android.content.Context):26:27 -> onReceive
+    19:20:void onReceive(android.content.Context,android.content.Intent):25 -> onReceive
+app.moreum.note.Site -> a.u:
+# {"id":"sourceFile","fileName":"Site.java"}
+    java.util.Map TYPES -> a
+    1:126:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object):0:0 -> <clinit>
+    1:126:void <clinit>():13 -> <clinit>
+    127:182:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> <clinit>
+    127:182:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object):0 -> <clinit>
+    127:182:void <clinit>():13 -> <clinit>
+    183:185:void <clinit>():13:13 -> <clinit>
+    3:30:boolean mine(android.net.Uri):22:22 -> a
+    1:3:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):47:49 -> b
+    4:4:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0:0 -> b
+    4:4:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):49 -> b
+    5:5:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> b
+    5:5:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0 -> b
+    5:5:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):49 -> b
+    6:6:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):49:49 -> b
+    7:7:java.util.Map java.util.Map.ofEntries(java.util.Map$Entry[]):0:0 -> b
+    7:7:java.util.Map java.util.Map.of(java.lang.Object,java.lang.Object):0 -> b
+    7:7:android.webkit.WebResourceResponse reply(int,java.lang.String,java.lang.String,java.io.InputStream):49 -> b
+app.moreum.note.Widget -> app.moreum.note.Widget:
+# {"id":"sourceFile","fileName":"Widget.java"}
+    int[] A -> a
+    9:15:void <clinit>():16:16 -> <clinit>
+    1:4:void <init>():15:15 -> <init>
+    1:8:android.widget.RemoteViews draw(android.content.Context):31:31 -> a
+    9:19:android.widget.RemoteViews draw(android.content.Context):32:32 -> a
+    20:39:android.widget.RemoteViews draw(android.content.Context):33:33 -> a
+    40:60:android.widget.RemoteViews draw(android.content.Context):34:34 -> a
+    61:65:android.widget.RemoteViews draw(android.content.Context):35:35 -> a
+    66:71:android.widget.RemoteViews draw(android.content.Context):36:36 -> a
+    72:77:android.widget.RemoteViews draw(android.content.Context):37:37 -> a
+    78:92:android.widget.RemoteViews draw(android.content.Context):38:38 -> a
+    93:99:android.widget.RemoteViews draw(android.content.Context):40:40 -> a
+    100:101:android.widget.RemoteViews draw(android.content.Context):41:41 -> a
+    102:127:java.lang.String answer(int):49:49 -> a
+    102:127:android.widget.RemoteViews draw(android.content.Context):41 -> a
+    128:137:android.widget.RemoteViews draw(android.content.Context):41:41 -> a
+    138:160:java.lang.String answer(int):49:49 -> a
+    138:160:android.widget.RemoteViews draw(android.content.Context):43 -> a
+    161:170:android.widget.RemoteViews draw(android.content.Context):43:43 -> a
+    171:182:android.widget.RemoteViews draw(android.content.Context):44:44 -> a
+    1:35:android.app.PendingIntent open(android.content.Context,java.lang.String,int):53:53 -> b
+    36:40:android.app.PendingIntent open(android.content.Context,java.lang.String,int):54:54 -> b
+    1:8:void onUpdate(android.content.Context,android.appwidget.AppWidgetManager,int[]):20:20 -> onUpdate
