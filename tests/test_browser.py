@@ -547,3 +547,16 @@ def test_story_text_is_rendered_as_text_not_html(device):
     tap(p, "남기기")
     assert "<b>test</b>" in p.inner_text("#view")
     assert p.locator("#view img, #view b").count() == 0
+
+
+def test_type_quiz_ends_with_a_name(device):
+    page = device()
+    page.get_by_text("나의 유형 알아보기").click()
+    for i in range(20):
+        page.get_by_text(f"{i + 1} / 20").wait_for()
+        page.wait_for_timeout(350)  # 두 번 누르기 방지 시간
+        page.locator("#view .opts button").first.click()
+    assert "조용히 파고드는 설계자" in page.inner_text("#view")
+    assert page.locator("#view progress").count() == 4
+    page.reload()
+    assert "나의 유형: 조용히 파고드는 설계자" in page.inner_text("#view")

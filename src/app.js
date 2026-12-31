@@ -49,7 +49,7 @@ function picEnd(got){
   const g=el("div","","pics");got.filter(x=>typeof x.a==="number").forEach(x=>g.append(pic(x.id,x.a)));
   // 전에도 같은 그림을 골랐으면 알려 준다. 센 것뿐이고 뜻을 붙이지 않는다.
   const all=load().pics||[],again=got.filter(x=>typeof x.a==="number").map(x=>[picWord(x),all.filter(y=>y.id===x.id&&y.a===x.a).length,all.filter(y=>y.id===x.id&&y.a!==x.a&&y.a!=="unk").length]).filter(x=>x[1]>1).sort((x,y)=>y[1]-x[1]).slice(0,4);
-  show(el("h2","오늘 눌러 본 것"),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),
+  show(el("h2","오늘 눌러 본 것"),typeTile(),g.children.length?g:el("p","이번에는 고른 그림이 없어요. 그것도 괜찮아요."),
     ...(again.length?[el("p","전에도 눈이 간 것","sub"),...again.map(([w,k,o])=>{const a=el("article");a.append(el("p",w+" · 지금까지 "+k+"번"+(o?" (다른 쪽은 "+o+"번)":"")));return a}),el("p","누른 횟수예요. 성격을 뜻하지는 않아요.","sub")]:[el("p","몇 번 더 하면 자주 눈이 가는 그림이 보여요.","sub")]),btn("한 번 더",()=>pictures(),"main"),btn("처음으로",home));
 }
 function tile(t,d,f){const b=btn("",f,"tile");b.append(el("strong",t),el("span",d));return b}
@@ -72,7 +72,7 @@ function home(){
   const liked=btn("",startLikes,"big");liked.append(uiIcon("leaf"),el("strong","내가 뭘 좋아하는지 찾기"),el("span","질문 "+LIKE_N+"개. 바로 해 볼 것도 하나 나와요"));
   for(const [button,index] of [[liked,"01"],[pics,"02"]]){const tag=el("span",index,"action-index");tag.setAttribute("aria-hidden","true");button.append(tag)}
   const records=btn("지난 기록",pastScreen,"home-records");records.append(uiIcon("history"));
-  show(welcome,...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big home-saved")]:[]),go,liked,pics,records,more,btn("병원에 가 볼 때인가요?",helpCheck,"text home-help"));
+  show(welcome,...draftParts(),...(k?[btn("나 설명서 보기 · 문장 "+k+"개",()=>aboutScreen(),"big home-saved")]:[]),go,liked,pics,typeTile(),records,more,btn("병원에 가 볼 때인가요?",helpCheck,"text home-help"));
   view.className="home";atHome=true;
 }
 function helpCheck(){
