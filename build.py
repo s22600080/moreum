@@ -19,6 +19,7 @@ def build() -> Path:
     out = ROOT / "dist" / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, "utf-8")
+    shutil.copy(SRC / "og.jpg", out.parent / "og.jpg")
     privacy = (SRC / "privacy.html").read_text("utf-8").replace(STYLE, css)
     privacy = re.sub(r'<script src="([\w.]+)"></script>', lambda m: "<script>\n" + (SRC / m[1]).read_text("utf-8") + "</script>", privacy)
     # 저장소가 비공개라 공개 저장소의 이슈를 문의처로 쓴다. 이메일이 정해지면 여기만 바꾼다.
