@@ -547,3 +547,104 @@ def test_story_text_is_rendered_as_text_not_html(device):
     tap(p, "남기기")
     assert "<b>test</b>" in p.inner_text("#view")
     assert p.locator("#view img, #view b").count() == 0
+
+# Persona regressions: users who cannot answer, skip, or revise an answer.
+def test_all_questions_can_be_skipped_without_forcing_a_profile(device):
+    p = device()
+    other(p, "질문에 답하기")
+    for _ in range(17):
+        tap(p, "넘기기")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    assert len(saved) == 17
+    assert all(item["a"] == "넘김" for item in saved)
+    assert "이번에는 모두 넘겼어요" in p.inner_text("#view")
+
+
+def test_cannot_answer_flow_keeps_uncertainty_without_inventing_a_choice(device):
+    p = device()
+    other(p, "질문에 답하기")
+    question = p.locator("#view h2").inner_text()
+    p.locator("#view button").filter(has_text=re.compile(r"^(모르겠어요|고르기 어려워요)$")).click()
+    tap(p, "말하기 어려워요")
+    tap(p, "멍해요")
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    item = next(x for x in saved if x["q"] == question)
+    assert item["a"] == "모름"
+    assert item["why"] == "멍해요"
+
+
+def test_previous_answer_is_restored_and_can_be_changed(device):
+    p = device()
+    other(p, "질문에 답하기")
+    question = p.locator("#view h2").inner_text()
+    choices = p.locator("#view .opts button")
+    first, second = choices.nth(0).inner_text(), choices.nth(1).inner_text()
+    choices.nth(0).click()
+    tap(p, "이전")
+    assert p.locator("#view .opts button[aria-pressed=true]").inner_text() == first
+    p.get_by_role("button", name=second, exact=True).click()
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    saved = data(p)["log"][0]["ans"]
+    assert next(x for x in saved if x["q"] == question)["a"] == second
+
+
+
+# 50 independent browser contexts: one per persona lens.
+# Each run uses a fresh context and synthetic data; the persona changes the
+# interaction pressure and browser environment rather than merely changing a label.
+PERSONA_CASES = [
+    (f"P{i:02d}", i % 5, [320, 375, 412, 768, 1280][i % 5],
+     ["light", "dark"][i % 2], ["reduce", "no-preference"][i % 2])
+    for i in range(1, 51)
+]
+
+
+@pytest.mark.parametrize("persona,mode,width,scheme,motion", PERSONA_CASES)
+def test_persona_session_smoke_and_recovery(device, persona, mode, width, scheme, motion):
+    """50개 persona 각각 새 브라우저 컨텍스트에서 핵심 여정과 복구를 확인한다."""
+    p = device(color_scheme=scheme, reduced_motion=motion)
+    p.set_viewport_size({"width": width, "height": 800})
+    assert p.locator("#view.home .welcome h2").inner_text() == "몰라도 괜찮아요."
+    other(p, "질문에 답하기")
+    first_question = p.locator("#view h2").inner_text()
+    expected_revised_answer = None
+
+    if mode == 0:  # 빠른 사용자 / 명확한 선택
+        p.locator("#view .opts button").first.click()
+        assert p.locator("#view h2").inner_text() != first_question
+    elif mode == 1:  # 답하기 어려운 사용자
+        p.locator("#view button").filter(
+            has_text=re.compile(r"^(모르겠어요|고르기 어려워요)$")
+        ).first.click()
+        tap(p, "말하기 어려워요")
+        tap(p, "멍해요")
+        assert data(p)["log"] == []
+    elif mode == 2:  # 질문을 건너뛰는 사용자
+        tap(p, "넘기기")
+        assert data(p)["log"] == []
+    elif mode == 3:  # 답을 바꾸는 사용자
+        choices = p.locator("#view .opts button")
+        second = choices.nth(1).inner_text()
+        choices.nth(0).click()
+        tap(p, "이전")
+        p.get_by_role("button", name=second, exact=True).click()
+        expected_revised_answer = second
+    else:  # 여러 질문을 넘긴 뒤 중단하는 사용자
+        tap(p, "넘기기")
+        tap(p, "넘기기")
+        assert data(p)["log"] == []
+
+    # The user can stop without being forced to manufacture a complete profile.
+    tap(p, "그만할래요")
+    tap(p, "모르겠어요")
+    assert len(data(p)["log"]) == 1
+    assert len(data(p)["log"][0]["ans"]) >= 1
+    if expected_revised_answer is not None:
+        revised = next(item for item in data(p)["log"][0]["ans"] if item["q"] == first_question)
+        assert revised["a"] == expected_revised_answer
+    assert p.evaluate("document.documentElement.scrollWidth") == width
+    assert p.errors == [], f"{persona}: {p.errors}"
