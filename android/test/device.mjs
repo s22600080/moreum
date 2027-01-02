@@ -260,7 +260,16 @@ await check('어두운 화면과 큰 글자', async () => {
   if (bg !== 'rgb(20, 18, 25)') throw new Error(bg);
 });
 await check('잠그면 휴대폰 비밀번호를 물어본다', async () => {
+  // 에뮬레이터의 잠금 자격 증명 변경은 시스템 서비스 작업이다.
+  // 앱이 포커스를 가진 상태에서 실행하면 시스템 전환 중 앱 창에 ANR이 기록될 수 있으므로
+  // 앱을 먼저 중지한 뒤 PIN을 설정하고 새로 연결한다.
+  sh(`am force-stop ${PKG}`);
   sh('locksettings set-pin 1234');
+  await wait(1500);
+  sh(`am start -W -n ${PKG}/.MainActivity`);
+  page = await attach();
+  listen();
+  await until('앱 첫 화면', async () => (await text()).includes('몰라도 괜찮아요'));
   await click('앱 설정');
   await click('앱 잠그기');
   await until('켜짐', async () => (await text()).includes('열어요 · 켜짐'));
@@ -285,7 +294,12 @@ await check('자바스크립트 오류가 없다', () => {
 await check('앱이 멈추거나 꺼지지 않았다', () => {
   const log = sh('logcat -d -b crash,main,system');
   const m = log.match(/(FATAL EXCEPTION[^\n]*\n[^\n]*app\.moreum\.note[^\n]*\n[^\n]*|ANR in app\.moreum\.note[^\n]*)/);
-  if (m) throw new Error(m[0]);
+  if (m) {
+    writeFileSync(`${out}/anr-logcat.txt`, log.slice(Math.max(0, log.indexOf(m[0]) - 12000), log.indexOf(m[0]) + 3000));
+    try { writeFileSync(`${out}/last-anr.txt`, sh('dumpsys activity lastanr')); } catch (e) { writeFileSync(`${out}/last-anr.txt`, String(e)); }
+    try { writeFileSync(`${out}/processes.txt`, sh('dumpsys activity processes')); } catch (e) { writeFileSync(`${out}/processes.txt`, String(e)); }
+    throw new Error(m[0]);
+  }
 });
 
 sh('cmd connectivity airplane-mode disable');
